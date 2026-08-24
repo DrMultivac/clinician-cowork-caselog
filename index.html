@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinician Cowork — Case Log &amp; RVU Mockup</title>
+<style>
+  :root{
+    --bg:#F8F8F5; --sidebar:#FBFBF8; --panel:#FFFFFF; --ink:#1A2233; --ink2:#5A6478; --ink3:#98A0B3;
+    --line:#E8E8E2; --line2:#F0F0EA; --track:#EFEFEA;
+    --navy:#141B2D; --accent:#0E7490; --accent-soft:#E3F2F6;
+    --green:#1F9D61; --green-soft:#E7F6EF; --amber:#B45309; --amber-soft:#FCF3E3;
+    --red:#C0392B; --red-soft:#FBEAE7; --violet:#6D5BD0; --violet-soft:#EEEBFB;
+    --chip-cpt:#1D4ED8; --chip-cpt-bg:#E8EEFC; --chip-icd:#047857; --chip-icd-bg:#E5F5EF;
+    --chip-pcs:#7C3AED; --chip-pcs-bg:#F1EBFD; --chip-rvu:#B45309; --chip-rvu-bg:#FCF3E3;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;
+    --shadow:0 1px 2px rgba(20,25,40,.04),0 4px 14px rgba(20,25,40,.05);
+    --shadow-lg:0 8px 40px rgba(20,25,40,.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;overflow:hidden}
+  button{font-family:var(--sans);cursor:pointer;border:none;background:none;font-size:13px;color:var(--ink)}
+  input,textarea{font-family:var(--sans);font-size:14px;color:var(--ink)}
+  ::placeholder{color:var(--ink3)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  input:focus-visible,textarea:focus-visible{outline:none}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  .mono{font-family:var(--mono)}
+
+  /* ============ APP SHELL ============ */
+  .app{display:flex;height:100vh}
+  aside.sb{width:252px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--line);display:flex;flex-direction:column;transition:margin .2s}
+  .app.sbhide aside.sb{margin-left:-252px}
+  .sb-brand{display:flex;align-items:center;gap:10px;padding:18px 16px 14px;font-weight:700;font-size:15px}
+  .bars{display:flex;gap:2.5px;align-items:flex-end;height:17px}
+  .bars i{width:3.5px;background:var(--navy);border-radius:1px;display:block}
+  .bars i:nth-child(1){height:8px}.bars i:nth-child(2){height:17px}.bars i:nth-child(3){height:12px}
+  .sb-brand .collapse{margin-left:auto;color:var(--ink3);font-size:15px;padding:2px 6px;border-radius:6px}
+  .sb-brand .collapse:hover{background:var(--line2)}
+  .sb-nav{padding:6px 10px}
+  .sb-item{display:flex;align-items:center;gap:13px;width:100%;padding:9px 10px;border-radius:9px;font-size:14.5px;color:var(--ink);text-align:left}
+  .sb-item:hover{background:var(--line2)}
+  .sb-item.on{font-weight:700}
+  .sb-item .ic{width:18px;text-align:center;color:var(--ink2);font-size:15px}
+  .sb-label{font-size:10.5px;letter-spacing:.12em;color:var(--ink3);font-weight:700;padding:18px 20px 6px}
+  .sb-search{margin:0 16px 6px;display:flex;align-items:center;gap:8px;color:var(--ink3);font-size:13.5px;padding:6px 4px;border-bottom:1px solid transparent}
+  .sb-notes{flex:1;overflow-y:auto;padding:2px 10px 10px}
+  .sb-note{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:8px;font-size:13.5px;color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden}
+  .sb-note:hover{background:var(--line2)}
+  .sb-note .d{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .d.g{background:#3BA36B}.d.a{background:#D9A036}
+  .sb-note span{overflow:hidden;text-overflow:ellipsis}
+  .sb-user{border-top:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:13px}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+  .sb-user small{color:var(--ink3);display:block;font-size:11px}
+
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+
+  /* global top bar */
+  .topbar{height:56px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:blur(8px)}
+  .topbar .burger{font-size:16px;color:var(--ink2);padding:4px 8px;border-radius:7px}
+  .topbar .burger:hover{background:var(--line2)}
+  .crumb{display:flex;align-items:center;gap:9px;font-size:14px;min-width:0}
+  .crumb .back{color:var(--ink2);font-size:16px;padding:2px 7px;border-radius:7px}
+  .crumb .back:hover{background:var(--line2)}
+  .crumb b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill{font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:3px 10px;border-radius:14px;text-transform:uppercase;white-space:nowrap}
+  .pill.draft{background:var(--amber-soft);color:var(--amber)}
+  .pill.final{background:var(--green-soft);color:var(--green)}
+  .vchip{font-size:11px;color:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:2px 9px;white-space:nowrap}
+  .topbar .sp{flex:1}
+  .gsearch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 13px;font-size:13px;color:var(--ink3);min-width:210px;box-shadow:var(--shadow)}
+  .gsearch:hover{border-color:var(--accent);color:var(--ink2)}
+  .gsearch .kbd{margin-left:auto}
+  @media(max-width:900px){.gsearch{min-width:0}.gsearch span.lbl{display:none}}
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:9px;font-weight:600;font-size:13px;border:1px solid var(--line);background:#fff;transition:all .12s;white-space:nowrap}
+  .btn:hover{border-color:#cfd2c9;background:#FBFBF8}
+  .btn.dark{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn.dark:hover{background:#243252}
+  .btn.dark:disabled{background:#B9BFCD;border-color:#B9BFCD;cursor:not-allowed}
+  .btn.small{padding:4px 10px;font-size:12px;border-radius:7px}
+
+  /* RVU account widget */
+  .rvu-acct{position:relative}
+  .rvu-btn{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:10px;padding:5px 12px}
+  .rvu-btn:hover{background:#243252}
+  .rvu-btn .num{font-family:var(--mono);font-weight:700;font-size:14px}
+  .rvu-btn .lbl{font-size:9px;letter-spacing:.08em;color:#9CA6BC;text-transform:uppercase;line-height:1.1;text-align:left;display:block}
+  .rvu-btn .div{width:1px;height:20px;background:rgba(255,255,255,.18)}
+  .rvu-btn .usd{font-size:11.5px;color:#C6E4EE;font-family:var(--mono)}
+  @media(max-width:860px){.rvu-btn .ytdseg,.rvu-btn .usd,.rvu-btn .div{display:none}}
+  .rvu-pop{position:absolute;right:0;top:calc(100% + 8px);width:360px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);padding:18px;display:none;z-index:90}
+  .rvu-pop.open{display:block}
+  .rvu-pop h4{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+  .rvu-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+  .rvu-cell{background:var(--bg);border-radius:10px;padding:10px}
+  .rvu-cell b{display:block;font-family:var(--mono);font-size:17px}
+  .rvu-cell span{font-size:9.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em}
+  .spark{display:flex;align-items:flex-end;gap:5px;height:52px;margin:6px 0 4px}
+  .spark .bar{flex:1;background:var(--accent-soft);border-radius:4px 4px 0 0;min-height:3px}
+  .spark .bar.cur{background:var(--accent)}
+  .spark-lbls{display:flex;gap:5px}
+  .spark-lbls span{flex:1;text-align:center;font-size:9px;color:var(--ink3)}
+  .topcpt{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px dashed var(--line2)}
+  .topcpt:last-child{border-bottom:none}
+  .rvu-pop .fine{font-size:11px;color:var(--ink2);border-top:1px solid var(--line2);padding-top:10px;margin-top:12px;line-height:1.55}
+
+  .content{flex:1;overflow-y:auto;min-height:0}
+  .view{display:none;height:100%}
+  .view.on{display:block}
+  .view.flex{display:none}
+  .view.flex.on{display:flex}
+
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;letter-spacing:.05em;padding:2px 8px;border-radius:20px;text-transform:uppercase}
+  .badge.auto{background:var(--amber-soft);color:var(--amber)}
+  .badge.confirmed{background:var(--green-soft);color:var(--green)}
+  .badge.derived{background:var(--accent-soft);color:var(--accent)}
+  .badge.system{background:var(--line2);color:var(--ink2)}
+  .badge.review{background:var(--red-soft);color:var(--red)}
+  .codechip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;cursor:pointer}
+  .codechip small{font-size:9px;font-weight:800;letter-spacing:.04em;padding:1px 4px;border-radius:4px}
+  .codechip.cpt{background:var(--chip-cpt-bg);color:var(--chip-cpt)}
+  .codechip.icd{background:var(--chip-icd-bg);color:var(--chip-icd)}
+  .codechip.pcs{background:var(--chip-pcs-bg);color:var(--chip-pcs)}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 20px;border-radius:11px;box-shadow:var(--shadow-lg);opacity:0;transition:all .25s;z-index:300;font-size:13px;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+
+  /* ============ HOME ============ */
+  #view-home{display:none}
+  #view-home.on{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse 60% 50% at 50% 55%,#FDFDFB 0%,var(--bg) 100%)}
+  .greet{display:flex;align-items:center;gap:16px;font-size:clamp(28px,4.5vw,44px);font-weight:700;letter-spacing:-.02em;margin-bottom:34px}
+  .greet .bars{height:30px}.greet .bars i{width:6px}.greet .bars i:nth-child(1){height:15px}.greet .bars i:nth-child(2){height:30px}.greet .bars i:nth-child(3){height:21px}
+  .composer{width:min(760px,94%);background:#fff;border-radius:24px;box-shadow:0 2px 6px rgba(20,25,40,.05),0 18px 50px rgba(20,25,40,.09);padding:22px 26px 14px}
+  .composer textarea{width:100%;border:none;resize:none;font-size:17px;min-height:88px;background:transparent}
+  .composer textarea:focus{outline:none}
+  .composer .row{display:flex;align-items:center;gap:14px;color:var(--ink3);font-size:14px;padding-top:8px}
+  .composer .row .kbd{font-family:var(--mono);font-size:11px;background:var(--track);padding:1px 7px;border-radius:6px;color:var(--ink2)}
+  .composer .row .sp{flex:1}
+  .cbtn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--ink2)}
+  .cbtn:hover{background:var(--line2)}
+  .cbtn.send{background:var(--track)}
+  .cbtn.send.ready{background:var(--navy);color:#fff}
+  .homehint{margin-top:22px;font-size:12.5px;color:var(--ink3);text-align:center;max-width:620px;line-height:1.7}
+  .homehint b{color:var(--ink2)}
+
+  /* ============ OP NOTE ============ */
+  #view-note.on{display:flex}
+  .chatcol{width:378px;flex-shrink:0;border-right:1px solid var(--line);display:flex;flex-direction:column;background:#FDFDFB;min-height:0}
+  @media(max-width:1020px){.chatcol{display:none}}
+  .agent-hd{display:flex;align-items:center;gap:9px;padding:13px 16px;border-bottom:1px solid var(--line2);font-weight:700;font-size:14px}
+  .agent-hd .sub{font-weight:400;color:var(--ink3);font-size:12.5px}
+  .agent-hd .ready{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--green);font-weight:600}
+  .agent-hd .ready i{width:7px;height:7px;border-radius:50%;background:var(--green);display:block}
+  .chatlog{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .msg{font-size:13px;line-height:1.6;color:#2A3346}
+  .msg b{font-weight:700}
+  .msg .mono{font-size:12px}
+  .tapcard{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 13px;box-shadow:var(--shadow)}
+  .tapcard .q{font-size:13px;font-weight:700;margin-bottom:2px}
+  .tapcard .why{font-size:11.5px;color:var(--ink2);margin-bottom:9px}
+  .tapcard .impact{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.04em;color:var(--violet);background:var(--violet-soft);border-radius:4px;padding:1px 6px;margin-left:5px;text-transform:uppercase;vertical-align:1px}
+  .tapcard .opts{display:flex;gap:6px;flex-wrap:wrap}
+  .tapcard .opts button{border:1px solid var(--line);border-radius:8px;padding:4px 11px;font-size:12.5px;background:#fff}
+  .tapcard .opts button:hover{border-color:var(--accent);color:var(--accent)}
+  .tapcard.done{background:#FBFEFC;border-color:#DCEFE4}
+  .tapcard .ans{font-size:12.5px;color:var(--green);font-weight:600}
+  .exfield{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 8px;font-size:11.5px;margin:2px 3px 2px 0}
+  .exfield .conf{font-family:var(--mono);font-size:9.5px;color:var(--ink3)}
+  .chat-composer{border-top:1px solid var(--line2);padding:12px 14px;background:#FDFDFB}
+  .chat-composer .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px 8px}
+  .chat-composer textarea{width:100%;border:none;resize:none;font-size:13px;min-height:34px;background:transparent}
+  .chat-composer textarea:focus{outline:none}
+  .chat-composer .row{display:flex;align-items:center;gap:6px;color:var(--ink3)}
+  .chat-composer .row .sp{flex:1}
+  .chat-composer .cbtn{width:30px;height:30px;font-size:13px}
+
+  .artifact{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg)}
+  .art-hd{display:flex;align-items:center;gap:10px;padding:12px 22px 10px}
+  .seg{display:flex;gap:2px;background:var(--track);padding:3px;border-radius:11px}
+  .seg button{padding:6px 15px;border-radius:9px;color:var(--ink2);font-weight:600;font-size:13px}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .art-hd .sp{flex:1}
+  .art-body{flex:1;overflow-y:auto;padding:6px 22px 40px}
+  .tabpane{display:none}.tabpane.on{display:block}
+  .notecard{max-width:860px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:30px 36px}
+  .notecard h2{font-size:20px;margin-bottom:2px}
+  .notecard .vtag{font-family:var(--mono);font-size:11.5px;color:var(--ink3);float:right}
+  .csum{background:#FBFBF7;border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin:18px 0 22px;font-family:var(--mono);font-size:12.5px}
+  .csum .row{display:flex;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line2);align-items:baseline;flex-wrap:wrap}
+  .csum .row:last-child{border-bottom:none}
+  .csum .k{width:96px;flex-shrink:0;color:var(--ink3);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+  .csum .v{flex:1;min-width:200px}
+  .csum .money{color:var(--accent);font-weight:700}
+  .nsec{margin-bottom:15px}
+  .nsec h5{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}
+  .nsec p{font-size:13.5px;line-height:1.65}
+  .inlinecode{font-family:var(--mono);font-size:12px;background:var(--chip-cpt-bg);color:var(--chip-cpt);padding:0 5px;border-radius:4px;font-weight:600}
+  .codetbl{max-width:860px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .codetbl .cthead{display:flex;justify-content:space-between;padding:13px 22px;border-bottom:1px solid var(--line2);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+  .crow{display:flex;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line2);align-items:flex-start}
+  .crow:last-child{border-bottom:none}
+  .crow .cc{flex:1;min-width:0}
+  .crow .code{font-family:var(--mono);font-weight:700;font-size:14px}
+  .crow .desc{font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.5}
+  .crow .wr{font-family:var(--mono);font-weight:700;color:var(--chip-rvu);font-size:13.5px;flex-shrink:0}
+  .rvupane{max-width:860px;margin:0 auto}
+  .groundnote{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--green);font-weight:600;margin:2px 2px 12px}
+  .rvutbl{width:100%;border-collapse:collapse;background:#fff;font-size:12.5px}
+  .rvutbl th{text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);padding:11px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .rvutbl td{padding:11px 16px;border-bottom:1px solid var(--line2);font-family:var(--mono);white-space:nowrap}
+  .rvutbl td:first-child{font-weight:700}
+  .rvutbl tr.total td{font-weight:700;background:#FBFBF7;border-top:2px solid var(--line)}
+  .difflist{max-width:860px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px 26px}
+  .diffit{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line2);font-size:13px;line-height:1.6}
+  .diffit:last-child{border-bottom:none}
+  .diffit .sign{font-family:var(--mono);font-weight:700;flex-shrink:0}
+  .sign.add{color:var(--green)}.sign.del{color:var(--red)}.sign.mod{color:var(--amber)}
+
+  /* ============ CASE LOG ============ */
+  .pagepad{padding:22px 26px 60px;max-width:1220px;margin:0 auto}
+  .pagehead{margin-bottom:16px}
+  .pagehead h1{font-size:21px;letter-spacing:-.02em}
+  .pagehead p{color:var(--ink2);font-size:13px;margin-top:3px}
+  .pagehead .actions{float:right;display:flex;gap:8px}
+  .statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  @media(max-width:900px){.statrow{grid-template-columns:repeat(2,1fr)}}
+  .stat{padding:15px 17px}
+  .stat .lbl{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+  .stat .num{font-size:23px;font-weight:700;font-family:var(--mono);margin-top:3px;letter-spacing:-.02em}
+  .stat .sub{font-size:11px;color:var(--ink2);margin-top:2px}
+  .warnbar{display:flex;align-items:center;gap:10px;background:var(--amber-soft);border:1px solid #F3DFC0;color:#7C4A08;border-radius:11px;padding:9px 14px;font-size:12.5px;margin-bottom:16px}
+  .querybar{position:relative;margin-bottom:10px}
+  .querybar input{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 108px 13px 42px;font-size:14.5px;background:#fff;box-shadow:var(--shadow)}
+  .querybar input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  .querybar .qicon{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--ink3)}
+  .querybar .go{position:absolute;right:8px;top:50%;transform:translateY(-50%)}
+  .qchips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+  .qchips button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:4px 12px;font-size:12px;color:var(--ink2)}
+  .qchips button:hover{border-color:var(--accent);color:var(--accent)}
+  .answer{padding:16px 20px;margin-bottom:16px;border-left:3px solid var(--accent);display:none}
+  .answer.on{display:block}
+  .answer .big{font-size:26px;font-weight:700;font-family:var(--mono);letter-spacing:-.02em}
+  .answer .big small{font-size:13px;color:var(--ink2);font-weight:500;font-family:var(--sans)}
+  .answer .meta{font-size:11.5px;color:var(--ink3);margin-top:5px}
+  .answer .subs{display:flex;gap:22px;margin-top:8px;flex-wrap:wrap}
+  .answer .subs div b{display:block;font-family:var(--mono);font-size:15px}
+  .answer .subs div span{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em}
+  .viewsrow{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .viewsrow .preset{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 13px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+  .viewsrow .preset.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .viewsrow .spacer{flex:1}
+  .tablewrap{overflow-x:auto;border-radius:14px}
+  table.log{width:100%;border-collapse:collapse;background:#fff;font-size:12.5px;min-width:760px}
+  table.log th{position:sticky;top:0;background:#FBFBF8;text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;z-index:5}
+  table.log th .arr{font-size:9px}
+  table.log td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top;white-space:nowrap}
+  table.log tr.datarow:hover td{background:#FAFAF5;cursor:pointer}
+  table.log tr.hl td{background:var(--amber-soft)!important}
+  .tag{display:inline-block;background:var(--line2);border-radius:5px;padding:1px 7px;font-size:11px;color:var(--ink2);margin-right:4px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+  .dot.red{background:var(--red)}.dot.grey{background:#D4D7CE}
+  .tfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:11.5px;color:var(--ink3);gap:10px;flex-wrap:wrap}
+
+  /* BI / trends */
+  .trendhead{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px}
+  .trendhead h3{font-size:14px}
+  .trendhead span{font-size:11.5px;color:var(--ink3)}
+  .trendgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+  @media(max-width:980px){.trendgrid{grid-template-columns:1fr}}
+  .chartcard{padding:14px 16px}
+  .chartcard h5{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-bottom:2px}
+  .chartcard .cv{font-family:var(--mono);font-size:15px;font-weight:700;margin-bottom:6px}
+  .chartcard svg{width:100%;height:auto;display:block}
+  .chartcard svg text{font-family:var(--sans)}
+  .hbar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:11.5px}
+  .hbar .hl{width:118px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+  .hbar .ht{flex:1;background:var(--line2);border-radius:5px;height:14px;overflow:hidden}
+  .hbar .hf{height:100%;background:var(--accent);border-radius:5px}
+  .hbar .hv{font-family:var(--mono);font-size:10.5px;color:var(--ink2);width:56px;text-align:right;flex-shrink:0}
+  .answer .chart{margin-top:12px}
+
+  /* drawers & modals */
+  .drawer{position:fixed;top:0;right:-460px;width:440px;max-width:94vw;height:100vh;background:#fff;border-left:1px solid var(--line);box-shadow:var(--shadow-lg);z-index:220;transition:right .22s ease;display:flex;flex-direction:column}
+  .drawer.open{right:0}
+  .drawer .dhead{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .drawer .dhead h3{font-size:15px}
+  .drawer .dbody{flex:1;overflow-y:auto;padding:16px 20px}
+  .layer-h{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}
+  .layer-h:first-child{margin-top:0}
+  .layer-h h5{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+  .layer-h .cnt{font-size:10px;color:var(--ink3)}
+  .colitem{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:8px;font-size:13px}
+  .colitem:hover{background:var(--bg)}
+  .colitem input{accent-color:var(--accent)}
+  .colitem .src{margin-left:auto}
+  .overlay{position:fixed;inset:0;background:rgba(20,25,40,.32);z-index:210;display:none}
+  .overlay.on{display:block}
+  .fld{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line2);font-size:13px}
+  .fld .fk{width:150px;flex-shrink:0;color:var(--ink2);font-size:12px}
+  .fld .fv{flex:1;font-weight:500;overflow-wrap:anywhere;white-space:normal}
+  .fld .confirmbtn{font-size:11px;color:var(--accent);font-weight:700}
+  .modal{position:fixed;inset:0;z-index:250;display:none;align-items:center;justify-content:center;background:rgba(20,25,40,.4)}
+  .modal.on{display:flex}
+  .modal .box{background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);width:680px;max-width:92vw;max-height:84vh;display:flex;flex-direction:column}
+  .modal .mh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .modal .mb{padding:18px 20px;overflow:auto}
+  .modal textarea{width:100%;min-height:260px;font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#FBFBF8;white-space:pre}
+
+  /* ============ SEARCH ============ */
+  .searchhead{padding:20px 26px 0;max-width:1220px;margin:0 auto;width:100%}
+  .searchhead h1{font-size:20px}
+  .searchhead p{color:var(--ink2);font-size:13px;margin-top:2px}
+  .sboxwrap{max-width:1220px;margin:14px auto 0;padding:0 26px;width:100%}
+  .sbox{position:relative}
+  .sbox input{width:100%;border:1px solid var(--line);border-radius:13px;padding:14px 60px 14px 44px;font-size:15px;background:#fff;box-shadow:var(--shadow)}
+  .sbox input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  .sbox .qicon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--ink3)}
+  .sbox .kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:10.5px;background:var(--track);padding:2px 7px;border-radius:6px;color:var(--ink2)}
+  .filters{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 2px}
+  .filters button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:4px 13px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+  .filters button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .aistrip{margin:12px 0;border:1px solid var(--line);border-radius:13px;background:#fff;padding:11px 14px}
+  .aistrip .t{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);font-weight:700;margin-bottom:8px}
+  .stages{display:flex;gap:8px;flex-wrap:wrap}
+  .stage{flex:1;min-width:110px;border:1px solid var(--line2);border-radius:9px;padding:7px 10px;font-size:11px;color:var(--ink3)}
+  .stage b{display:block;font-size:12px;color:var(--ink2);font-weight:600}
+  .stage.hit{border-color:#CFE8DB;background:#FBFEFC}
+  .stage.hit b{color:var(--green)}
+  .search-cols{max-width:1220px;margin:4px auto 0;padding:0 26px 40px;width:100%;display:grid;grid-template-columns:minmax(300px,430px) 1fr;gap:20px;align-items:start}
+  @media(max-width:980px){.search-cols{grid-template-columns:1fr}}
+  .colhd{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--ink3);margin-bottom:8px}
+  .colhd b{color:var(--ink);font-size:13px}
+  .perf .fast{color:var(--green);font-weight:700;font-family:var(--mono)}
+  .results{max-height:520px;overflow-y:auto;padding:6px}
+  .rrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+  .rrow:hover{background:var(--bg)}
+  .rrow.sel{border-color:var(--accent);background:#F4FAFC}
+  .rrow .rc{flex:1;min-width:0}
+  .rrow .code{font-family:var(--mono);font-weight:700;font-size:13.5px}
+  .rrow .desc{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rrow .wr{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--chip-rvu);flex-shrink:0}
+  .rrow .vb{font-size:9px;font-weight:800;letter-spacing:.05em;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:2px 6px;flex-shrink:0}
+  .noresults{padding:36px 20px;text-align:center;color:var(--ink3);font-size:13px;line-height:1.7}
+  .detail{padding:22px 24px}
+  .detail .dtop{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+  .detail .bigcode{font-family:var(--mono);font-size:27px;font-weight:800;letter-spacing:-.02em}
+  .detail .ddesc{font-size:14.5px;line-height:1.55;margin:6px 0 12px}
+  .verifrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px;font-size:12px;color:var(--ink2)}
+  .verif{display:inline-flex;gap:5px;align-items:center;font-size:11px;background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:16px;padding:3px 10px}
+  .verif.warn{background:var(--amber-soft);color:var(--amber)}
+  .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:16px}
+  .dcell{background:var(--bg);border-radius:10px;padding:11px 13px;cursor:pointer}
+  .dcell:hover{outline:1px solid var(--line)}
+  .dcell b{display:block;font-family:var(--mono);font-size:16.5px;letter-spacing:-.01em}
+  .dcell span{font-size:9px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em}
+  .dsec{margin-bottom:14px}
+  .dsec h5{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}
+  .ncci-chip{display:inline-flex;gap:5px;align-items:center;font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-radius:7px;padding:3px 9px;margin:0 5px 5px 0;background:#fff}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+<aside class="sb">
+  <div class="sb-brand"><span class="bars"><i></i><i></i><i></i></span> Clinician Cowork <button class="collapse" onclick="toggleSb()" aria-label="Collapse sidebar">▤</button></div>
+  <nav class="sb-nav">
+    <button class="sb-item" id="sbi-home" onclick="go('home')"><span class="ic">＋</span> New op note</button>
+    <button class="sb-item" id="sbi-search" onclick="go('search')"><span class="ic">⌕</span> RVU &amp; code search</button>
+    <button class="sb-item" id="sbi-log" onclick="go('log')"><span class="ic">▦</span> Case log</button>
+    <button class="sb-item" onclick="toast('Templates — unchanged in this mockup')"><span class="ic">▤</span> Templates</button>
+  </nav>
+  <div class="sb-label">RECENT NOTES</div>
+  <div class="sb-search"><span>⌕</span> Search notes…</div>
+  <div class="sb-notes">
+    <button class="sb-note" onclick="go('note')"><span class="d a" id="sbdot"></span><span>Left Tibial Shaft Intramedul…</span></button>
+    <button class="sb-note" onclick="toast('Demo: one note is wired — the tibial nail')"><span class="d g"></span><span>Left Cemented Bipolar Hip …</span></button>
+    <button class="sb-note" onclick="toast('Demo: one note is wired — the tibial nail')"><span class="d g"></span><span>Right Open Tibial Shaft Fra…</span></button>
+    <button class="sb-note" onclick="toast('Demo: one note is wired — the tibial nail')"><span class="d g"></span><span>Left Hip Hemiarthroplasty f…</span></button>
+  </div>
+  <div class="sb-user"><span class="avatar">CP</span><span><b>Christian</b><small>christian.peanmd@gmail.com</small></span></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <button class="burger" onclick="toggleSb()" aria-label="Toggle sidebar">☰</button>
+    <div class="crumb" id="crumb"></div>
+    <span class="sp"></span>
+    <button class="gsearch" onclick="go('search');setTimeout(()=>{const s=document.getElementById('sbox');if(s)s.focus()},60)" aria-label="Search codes and RVUs">⌕ <span class="lbl">Search codes, RVUs, your log…</span><span class="kbd">⌘K</span></button>
+    <span id="topactions" style="display:flex;gap:8px;align-items:center"></span>
+    <div class="rvu-acct">
+      <button class="rvu-btn" onclick="togglePop(event)" id="rvu-toggle" aria-haspopup="true" aria-expanded="false" aria-label="RVU account">
+        <span><span class="lbl">Aug wRVU</span><span class="num" id="hd-mtd">—</span></span>
+        <span class="div"></span>
+        <span class="ytdseg"><span class="lbl">YTD</span><span class="num" id="hd-ytd">—</span></span>
+        <span class="div"></span>
+        <span class="usd" id="hd-usd">—</span>
+      </button>
+      <div class="rvu-pop" id="rvu-pop">
+        <h4>RVU account — every screen, no tab, no agent call</h4>
+        <div class="rvu-grid">
+          <div class="rvu-cell"><b id="p-today">—</b><span>Today</span></div>
+          <div class="rvu-cell"><b id="p-mtd">—</b><span>Aug 2026</span></div>
+          <div class="rvu-cell"><b id="p-ytd">—</b><span>YTD 2026</span></div>
+        </div>
+        <h4>Monthly wRVU</h4>
+        <div class="spark" id="spark"></div>
+        <div class="spark-lbls" id="spark-lbls"></div>
+        <h4 style="margin-top:14px">Top CPTs, YTD</h4>
+        <div id="topcpts"></div>
+        <div class="fine">Est. Medicare: <b id="p-usd-qp">—</b> QP ($33.57) · <b id="p-usd-nqp">—</b> non-QP ($33.40) · CY2026 dual CF pinned to date of service · MPPR applied · Medicare-only</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+  <!-- ============ HOME ============ -->
+  <section id="view-home" class="view">
+    <div class="greet"><span class="bars"><i></i><i></i><i></i></span> Good morning, Christian</div>
+    <div class="composer">
+      <textarea id="homeBox" placeholder="Paste the operative note, ask a coding question, or press the mic to dictate..." oninput="homeReady()"></textarea>
+      <div class="row">
+        <button class="cbtn" onclick="loadSampleHome()" title="Load sample dictation" aria-label="Attach">＋</button>
+        <span>Type <span class="kbd">.</span> or click <b style="color:var(--ink2)">＋</b> to load the sample dictation</span>
+        <span class="sp"></span>
+        <button class="cbtn" onclick="toast('Upload — same extraction pipeline (F6)')" aria-label="Upload">⇧</button>
+        <button class="cbtn" onclick="toast('Ambient capture: continuous background session, survives screen lock, fields populate live as you speak (F6 · CCW-8)')" aria-label="Dictate">🎙</button>
+        <button class="cbtn send" id="homeSend" onclick="homeSubmit()" aria-label="Send">↑</button>
+      </div>
+    </div>
+    <p class="homehint">One dictation. One capture. Many outputs. Pasting a note here runs the same pipeline as dictation — extraction → codes → wRVU → case-log row.<br><b>Try it:</b> click ＋ to load the hemi dictation, then ↑ — watch the fields land in the coding agent.</p>
+  </section>
+
+  <!-- ============ OP NOTE ============ -->
+  <section id="view-note" class="view flex">
+    <div class="chatcol">
+      <div class="agent-hd"><span class="bars" style="height:14px"><i></i><i></i><i></i></span> Cowork <span class="sub">· coding agent</span><span class="ready"><i></i> Ready</span></div>
+      <div class="chatlog" id="chatlog">
+        <div class="msg">Codes are derived and grounded locally: <b class="mono">27759-LT</b> (wRVU <b class="mono">15.53</b>, global 090), <b class="mono">S82.202A</b> + <b class="mono">S82.402A</b>, PCS <b class="mono">0QSH36Z</b> — percutaneous, because reduction was achieved with a clamp under fluoro. NCCI clean. Descriptors are table lookups, never generated.</div>
+        <div class="msg"><b>Two gaps block finalize</b> — they render here as cards, never as inline brackets in the note:</div>
+        <div class="tapcard" id="gap-ebl">
+          <div class="q">Estimated blood loss <span class="impact">Core + AJRR</span></div>
+          <div class="why">Not stated in the dictation. Required for the log row.</div>
+          <div class="opts"><button onclick="answerGap('ebl','<50 mL')">&lt;50 mL</button><button onclick="answerGap('ebl','100 mL')">100 mL</button><button onclick="answerGap('ebl','250 mL')">250 mL</button></div>
+        </div>
+        <div class="tapcard" id="gap-comp">
+          <div class="q">Intraoperative complications <span class="impact">ABOS — never blank</span></div>
+          <div class="why">ABOS scores this; explicit yes/no is required.</div>
+          <div class="opts"><button onclick="answerGap('comp','None')">None</button><button onclick="answerGap('comp','Yes — describe')">Yes</button></div>
+        </div>
+        <div class="tapcard done">
+          <div class="q">Surgical approach</div>
+          <div class="ans">✓ Suprapatellar — prefilled from the entry-portal description, not from patient position. Confirmed.</div>
+        </div>
+        <div class="tapcard done">
+          <div class="q">Anesthesia type</div>
+          <div class="ans">✓ General — AJRR field 56. Confirmed.</div>
+        </div>
+      </div>
+      <div class="chat-composer"><div class="box">
+        <textarea id="askBox" placeholder='Ask this note — type "." for templates…' onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();askNote()}"></textarea>
+        <div class="row">
+          <button class="cbtn" onclick="loadSampleChat()" title="Load sample dictation" aria-label="Attach">＋</button>
+          <span class="sp"></span>
+          <button class="cbtn" onclick="toast('Upload — same extraction pipeline (F6)')" aria-label="Upload">⇧</button>
+          <button class="cbtn" onclick="toast('Ambient capture: continuous background session, fields populate live (F6)')" aria-label="Dictate">🎙</button>
+          <button class="cbtn send" onclick="askNote()" aria-label="Send">↑</button>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="artifact">
+      <div class="art-hd">
+        <div class="seg" role="tablist">
+          <button class="on" id="at-note" onclick="artTab('note')">Note</button>
+          <button id="at-codes" onclick="artTab('codes')">Codes</button>
+          <button id="at-rvu" onclick="artTab('rvu')">RVU</button>
+          <button id="at-diff" onclick="artTab('diff')">Diff</button>
+        </div>
+        <span class="sp"></span>
+        <button class="btn" onclick="toast('Edit mode — unchanged in this mockup')">✎ Edit</button>
+        <button class="btn" onclick="copyNote()">⧉ Copy</button>
+      </div>
+      <div class="art-body">
+        <div class="tabpane on" id="tp-note">
+          <div class="notecard">
+            <span class="vtag" id="notever">v2 · draft</span>
+            <h2>Operative Note</h2>
+            <div class="csum">
+              <div class="row"><span class="k">CPT</span><span class="v"><b>27759-LT</b> · Treatment of tibial shaft fracture by intramedullary implant, with or without interlocking screws · <span style="color:var(--chip-rvu)">wRVU 15.53</span> · global 090</span></div>
+              <div class="row"><span class="k">ICD-10-CM</span><span class="v"><b>S82.202A</b> Unsp fracture of shaft of left tibia, init closed · <b>S82.402A</b> Unsp fracture of shaft of left fibula, init closed</span></div>
+              <div class="row"><span class="k">ICD-10-PCS</span><span class="v"><b>0QSH36Z</b> Reposition L tibia w/ IM internal fixation device, percutaneous</span></div>
+              <div class="row"><span class="k">NCCI</span><span class="v">clean — no PTP conflicts on 27759 · MUE 1</span></div>
+              <div class="row"><span class="k">Est. allowed</span><span class="v"><span class="money">$521 QP</span> / <span class="money">$519 non-QP</span> · CY2026 dual CF, DOS 08/24/2026</span></div>
+            </div>
+            <div class="nsec"><h5>Preoperative diagnosis</h5><p>Closed fracture of the shaft of the left tibia (<span class="inlinecode">S82.202A</span>). Closed fracture of the shaft of the left fibula (<span class="inlinecode">S82.402A</span>).</p></div>
+            <div class="nsec"><h5>Postoperative diagnosis</h5><p>Same.</p></div>
+            <div class="nsec"><h5>Procedure performed</h5><p>Treatment of tibial shaft fracture by intramedullary implant with interlocking screws, left (<span class="inlinecode">CPT 27759-LT</span>; <span class="inlinecode">PCS 0QSH36Z</span>) — antegrade suprapatellar intramedullary nailing.</p></div>
+            <div class="nsec"><h5>Surgeon</h5><p>Christian Alexander Peán, MD (primary) · Residents assisting: John Twomey-Kozak, MD; Eoghan Thomas Hurley, MD</p></div>
+            <div class="nsec"><h5>Anesthesia</h5><p>General.</p></div>
+            <div class="nsec"><h5>Technique</h5><p style="color:var(--ink2)">The patient was positioned supine … suprapatellar entry established under fluoroscopy … fracture reduced with a percutaneous clamp … reamed sequentially, 10 × 345&nbsp;mm nail placed with two proximal and two distal interlocking screws … <i>(narrative unchanged — no clinical facts added or dropped; gaps live in the agent rail, never inline)</i></p></div>
+          </div>
+        </div>
+
+        <div class="tabpane" id="tp-codes">
+          <div class="codetbl">
+            <div class="cthead"><span>Code</span><span>wRVU</span></div>
+            <div class="crow"><span class="codechip cpt"><small>CPT</small></span><div class="cc"><div class="code">27759-LT</div><div class="desc">Treatment of tibial shaft fracture (with or without fibular fracture) by intramedullary implant, with or without interlocking screws and/or cerclage</div></div><span class="wr">15.53</span></div>
+            <div class="crow"><span class="codechip icd"><small>ICD</small></span><div class="cc"><div class="code">S82.202A</div><div class="desc">Unspecified fracture of shaft of left tibia, initial encounter for closed fracture</div></div><span class="wr" style="color:var(--ink3)">—</span></div>
+            <div class="crow"><span class="codechip icd"><small>ICD</small></span><div class="cc"><div class="code">S82.402A</div><div class="desc">Unspecified fracture of shaft of left fibula, initial encounter for closed fracture</div></div><span class="wr" style="color:var(--ink3)">—</span></div>
+            <div class="crow"><span class="codechip pcs"><small>PCS</small></span><div class="cc"><div class="code">0QSH36Z</div><div class="desc">Reposition Left Tibia with Intramedullary Internal Fixation Device, Percutaneous Approach</div></div><span class="wr" style="color:var(--ink3)">—</span></div>
+            <div class="crow" style="background:#FBFBF7"><span class="badge derived">NCCI</span><div class="cc"><div class="desc" style="margin-top:0">Clean — no PTP conflicts on 27759 · MUE 1 · validated against 2026Q3 tables, per-code status shown, zero validator misses</div></div></div>
+          </div>
+        </div>
+
+        <div class="tabpane" id="tp-rvu">
+          <div class="rvupane">
+            <div class="groundnote">✓ Grounded from local PPRRVU26A in <span class="mono">1.8 ms</span> — no tab-hopping, no agent request, no web mirror</div>
+            <div class="card" style="overflow-x:auto"><table class="rvutbl">
+              <thead><tr><th>CPT</th><th>wRVU</th><th>MPPR</th><th>Adj. wRVU</th><th>$ QP (33.57)</th><th>$ non-QP (33.40)</th></tr></thead>
+              <tbody>
+                <tr><td>27759-LT</td><td>15.53</td><td>100%</td><td>15.53</td><td>$521</td><td>$519</td></tr>
+                <tr class="total"><td>Total</td><td></td><td></td><td>15.53</td><td>$521</td><td>$519</td></tr>
+              </tbody>
+            </table></div>
+            <p style="font-size:12px;color:var(--ink2);margin-top:10px;line-height:1.6">CF pinned to date of service (08/24/2026 → CY2026 dual CF). Set QP status in profile to collapse to one column. Work/PE/MP decomposition and facility vs non-facility available per code in <b>Code &amp; RVU search</b>. Medicare-only estimate.</p>
+          </div>
+        </div>
+
+        <div class="tabpane" id="tp-diff">
+          <div class="difflist">
+            <div class="diffit"><span class="sign mod">±</span><span>Headers reconciled to match the narrative; <b>FINDINGS</b> section built from documented operative facts.</span></div>
+            <div class="diffit"><span class="sign mod">±</span><span>Implant log reformatted into a readable <b>IMPLANTS</b> line (including the wasted screw).</span></div>
+            <div class="diffit"><span class="sign mod">±</span><span>Tourniquet status reconciled — source said "was not applied… but was not inflated."</span></div>
+            <div class="diffit"><span class="sign del">−</span><span>Unrelated urinary-catheter flowsheet block removed.</span></div>
+            <div class="diffit"><span class="sign add">+</span><span>Coding summary block embedded in the artifact (CCW-5) — the note and its codes travel together on copy.</span></div>
+            <div class="diffit"><span class="sign add">+</span><span>No clinical facts added or dropped. Surgeons trust an edit they can see.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CASE LOG ============ -->
+  <section id="view-log" class="view">
+    <div class="pagepad">
+      <div class="pagehead">
+        <div class="actions">
+          <button class="btn" onclick="openExport('csv')">Export CSV</button>
+          <button class="btn" onclick="openExport('abos')">Export ABOS Scribe</button>
+          <button class="btn" onclick="openColumns()">⚙ Columns</button>
+        </div>
+        <h1>Case Log</h1>
+        <p>Every finalized op note, as a structured case. Ask it questions. Configure it. Export to ABOS without re-entry.</p>
+      </div>
+
+      <div class="warnbar">⚠ <span><b>ABOS consecutive-case check:</b> 2 OR days have finalized notes but no logged case — <b>Jul 14</b>, <b>Aug 2</b>. Part II collection requires every consecutive case as primary surgeon.</span></div>
+
+      <div class="statrow">
+        <div class="card stat"><div class="lbl">Cases logged · YTD</div><div class="num" id="st-cases">—</div><div class="sub" id="st-cases-sub"></div></div>
+        <div class="card stat"><div class="lbl">Work RVU · YTD</div><div class="num" id="st-wrvu">—</div><div class="sub" id="st-wrvu-sub"></div></div>
+        <div class="card stat"><div class="lbl">Work RVU · Aug</div><div class="num" id="st-mtd">—</div><div class="sub">est. <span id="st-mtd-usd"></span> QP</div></div>
+        <div class="card stat"><div class="lbl">Needs review</div><div class="num" id="st-review">—</div><div class="sub" id="st-comp-sub"></div></div>
+      </div>
+
+      <div class="querybar">
+        <span class="qicon">⌕</span>
+        <input id="qbox" aria-label="Ask your case log" placeholder='Ask your log — "how many hemis this year?", "wRVU this month", "tibial nails since June"…' onkeydown="if(event.key==='Enter')runQuery()">
+        <button class="btn small dark go" onclick="runQuery()">Ask</button>
+      </div>
+      <div class="qchips">
+        <button onclick="preset('how many hemiarthroplasties this year')">how many hemis this year</button>
+        <button onclick="preset('wrvu this month')">wRVU this month</button>
+        <button onclick="preset('tibial nails since june')">tibial nails since June</button>
+        <button onclick="preset('complication rate for tka')">complication rate for TKA</button>
+        <button onclick="preset('revenue ytd')">revenue YTD</button>
+        <button onclick="preset('wrvu by month')">wRVU by month 📊</button>
+        <button onclick="preset('case mix this year')">case mix 📊</button>
+        <button onclick="preset('hemi volume trend')">hemi volume trend 📊</button>
+        <button onclick="preset('how many stryker implants this year')">Stryker implants</button>
+      </div>
+
+      <div class="card answer" id="answer" role="status" aria-live="polite"></div>
+
+      <div class="trendhead"><h3>Trends</h3><span>live BI over your log — charts respect the active query/filter, recompute in-frame, no model calls</span></div>
+      <div class="trendgrid" id="trends"></div>
+
+      <div class="viewsrow">
+        <button class="preset on" data-v="core" onclick="setView('core',this)">Core</button>
+        <button class="preset" data-v="abos" onclick="setView('abos',this)">ABOS Scribe</button>
+        <button class="preset" data-v="ajrr" onclick="setView('ajrr',this)">AJRR</button>
+        <button class="preset" data-v="trauma" onclick="setView('trauma',this)">Trauma</button>
+        <span class="spacer"></span>
+        <span style="font-size:11.5px;color:var(--ink3)" id="filternote"></span>
+        <button class="btn small dark" onclick="openExport('csv')">⭳ Export CSV</button>
+        <button class="btn small" onclick="openExport('abos')">⭳ ABOS Scribe</button>
+      </div>
+
+      <div class="card tablewrap"><table class="log"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+      <div class="tfoot"><span id="rowcount"></span><span><span class="badge auto">auto</span> requires confirmation before registry export · <span class="badge confirmed">confirmed</span></span></div></div>
+    </div>
+  </section>
+
+  <!-- ============ SEARCH ============ -->
+  <section id="view-search" class="view">
+    <div class="searchhead">
+      <h1>Code Search</h1>
+      <p>One box for codes, keywords and scenarios — local results land instantly, AI + web fills in behind them (and never in front of them).</p>
+    </div>
+    <div class="sboxwrap">
+      <div class="sbox"><span class="qicon">⌕</span><input id="sbox" aria-label="Search codes and RVUs" placeholder='27759, S72.032A, "total knee replacement with revision — codes and RVUs?", arthroscopy…' oninput="doSearch()"><span class="kbd">⌘K</span></div>
+      <div class="filters" id="sfilters">
+        <button class="on" data-f="all" onclick="setSF('all',this)">All</button>
+        <button data-f="CPT" onclick="setSF('CPT',this)">CPT</button>
+        <button data-f="RVU" onclick="setSF('RVU',this)">PFS (RVU)</button>
+        <button data-f="ICD" onclick="setSF('ICD',this)">ICD-10-CM</button>
+        <button data-f="PCS" onclick="setSF('PCS',this)">ICD-10-PCS</button>
+      </div>
+      <div class="aistrip">
+        <div class="t">✨ AI + Web <span id="aisugg" style="font-weight:400;letter-spacing:0;text-transform:none">· idle — engages only for scenario questions, in one merged loading state</span></div>
+        <div class="stages" id="stages">
+          <div class="stage"><b>Local DB</b>idle</div>
+          <div class="stage"><b>GPT web</b>—</div>
+          <div class="stage"><b>Claude web</b>—</div>
+          <div class="stage"><b>Deep dataset</b>—</div>
+          <div class="stage"><b>Review</b>—</div>
+        </div>
+      </div>
+    </div>
+    <div class="search-cols">
+      <div>
+        <div class="colhd"><b>Results</b><span class="perf"><span id="scount">—</span> · <span class="fast" id="stime">—</span> · local · 0 model calls</span></div>
+        <div class="card results" id="results"></div>
+      </div>
+      <div>
+        <div class="colhd"><b>Detail</b><span>Click any value to copy</span></div>
+        <div class="card detail" id="detail"></div>
+      </div>
+    </div>
+  </section>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- columns drawer -->
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+<div class="drawer" id="coldrawer" role="dialog" aria-modal="true" aria-label="Column configuration">
+  <div class="dhead"><h3>Columns — additive template layers</h3><button class="btn small" onclick="closeAll()">Done</button></div>
+  <div class="dbody" id="colbody"></div>
+</div>
+<div class="drawer" id="detaildrawer" role="dialog" aria-modal="true" aria-label="Case detail">
+  <div class="dhead"><h3 id="dd-title">Case</h3><button class="btn small" onclick="closeAll()">Close</button></div>
+  <div class="dbody" id="dd-body"></div>
+</div>
+<div class="modal" id="exportmodal">
+  <div class="box">
+    <div class="mh"><b id="exp-title">Export</b><div style="display:flex;gap:8px"><button class="btn small dark" onclick="downloadExport()">⭳ Download .csv</button><button class="btn small" onclick="copyExport()">Copy</button><button class="btn small" onclick="document.getElementById('exportmodal').classList.remove('on')">Close</button></div></div>
+    <div class="mb"><p style="font-size:12px;color:var(--ink2);margin-bottom:10px" id="exp-note"></p>
+    <div id="exp-preview" style="overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:10px"></div>
+    <details style="font-size:12px;color:var(--ink2)"><summary style="cursor:pointer;font-weight:600;padding:4px 0">View raw CSV</summary><textarea id="exp-body" readonly style="margin-top:8px;min-height:160px"></textarea></details></div>
+  </div>
+</div>
+<div class="modal" id="aboutmodal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="box">
+    <div class="mh"><b>What this mockup demonstrates</b><button class="btn small" onclick="document.getElementById('aboutmodal').classList.remove('on')">Close</button></div>
+    <div class="mb" style="font-size:13px;line-height:1.7">
+      <p><b>F1 · Finalize → case log (CCW-4).</b> On the op note, answer the two tap-cards, then Finalize (top bar) — the row is created atomically, the header RVU account updates in the same frame, and the row lands highlighted in the log awaiting confirmation.</p>
+      <p style="margin-top:8px"><b>F2 · Queryable log.</b> The query bar parses natural language deterministically — counts, wRVU sums, complication rates, time windows, procedure synonyms (hemi ↔ 27236) — latency printed, rows shown as the receipt. No model call.</p>
+      <p style="margin-top:8px"><b>F3 · Configurable columns + ABOS.</b> Presets swap Core / ABOS Scribe / AJRR / Trauma layouts; ⚙ Columns toggles any schema-03 field. ABOS export renders the 14-column scribe sheet with a gap manifest.</p>
+      <p style="margin-top:8px"><b>F4 · RVU account in the header.</b> Persistent MTD/YTD wRVU + dual-CF dollars (CY2026: $33.57 QP / $33.40 non-QP) on every screen, including Home.</p>
+      <p style="margin-top:8px"><b>F5 · Instant search (CCW-2/9).</b> Keystroke-latency local search, exact code pinned first, wRVU + dollars in detail, NCCI as chips — never competing rows. Try <b class="mono">27759</b> with the PFS (RVU) filter — the exact query that returns 0 on staging.</p>
+      <p style="margin-top:8px"><b>F6 · Paste/ambient capture (CCW-8).</b> On Home, click ＋ then ↑ — the hemi dictation extracts live in the coding agent, including the closure-signal rule (abductor repair ⇒ direct lateral, prefilled, still confirmed).</p>
+      <p style="margin-top:10px;color:var(--ink2)">Demo data: 30 seeded cases, ~110 codes. RVU values illustrative pending PPRRVU26 load. AMA CPT license is secured — production loads the full licensed descriptor set; descriptors are always table lookups, never model-generated.</p>
+    </div>
+  </div>
+</div>
+<button style="position:fixed;bottom:14px;right:16px;z-index:120;font-size:11.5px;color:var(--accent);font-weight:700;background:#fff;border:1px solid var(--line);border-radius:16px;padding:5px 12px;box-shadow:var(--shadow)" onclick="document.getElementById('aboutmodal').classList.add('on')">ⓘ What this demonstrates</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================== DATA ============================== */
+const CF_QP=33.57, CF_NQP=33.40;
+const PROC_LIB={
+  '27236':{name:'Hip hemiarthroplasty',desc:'Open treatment of femoral fracture, proximal end, neck, internal fixation or prosthetic replacement',wrvu:17.17,glob:'090',region:'Hip',ncci:['clean — no PTP conflicts'],mue:1},
+  '27447':{name:'Total knee arthroplasty',desc:'Arthroplasty, knee, condyle and plateau; medial AND lateral compartments (total knee arthroplasty)',wrvu:19.60,glob:'090',region:'Knee',ncci:['20680 bundles unless -59','27310 PTP col 2'],mue:1},
+  '27130':{name:'Total hip arthroplasty',desc:'Arthroplasty, acetabular and proximal femoral prosthetic replacement (total hip arthroplasty)',wrvu:19.60,glob:'090',region:'Hip',ncci:['27125 PTP col 2'],mue:1},
+  '27759':{name:'Tibial shaft IM nailing',desc:'Treatment of tibial shaft fracture (with or without fibular fracture) by intramedullary implant, with or without interlocking screws and/or cerclage',wrvu:15.53,glob:'090',region:'Tibia/Fibula',ncci:['20690 bundles unless -59','27750 PTP col 2','27752 PTP col 2'],mue:1},
+  '27245':{name:'IT fracture cephalomedullary nail',desc:'Treatment of intertrochanteric, peritrochanteric, or subtrochanteric femoral fracture; with intramedullary implant',wrvu:18.85,glob:'090',region:'Hip',ncci:['27244 PTP col 2'],mue:1},
+  '27814':{name:'ORIF bimalleolar ankle',desc:'Open treatment of bimalleolar ankle fracture, includes internal fixation, when performed',wrvu:11.71,glob:'090',region:'Ankle',ncci:['27792 bundles unless -59'],mue:1},
+  '27792':{name:'ORIF lateral malleolus',desc:'Open treatment of distal fibular fracture (lateral malleolus), includes internal fixation, when performed',wrvu:8.51,glob:'090',region:'Ankle',ncci:['clean'],mue:1},
+  '25607':{name:'ORIF distal radius',desc:'Open treatment of distal radial extra-articular fracture or epiphyseal separation, with internal fixation',wrvu:8.93,glob:'090',region:'Forearm/Wrist',ncci:['25600 PTP col 2'],mue:1},
+  '27506':{name:'Femoral shaft IM nailing',desc:'Open treatment of femoral shaft fracture, with or without external fixation, with insertion of intramedullary implant',wrvu:18.47,glob:'090',region:'Femur',ncci:['27502 PTP col 2'],mue:1},
+  '20680':{name:'Hardware removal, deep',desc:'Removal of implant; deep (eg, buried wire, pin, screw, metal band, nail, rod or plate)',wrvu:5.03,glob:'090',region:'Other',ncci:['bundles into arthroplasty codes unless -59/-78'],mue:2},
+};
+const ICD_LIB={
+  'S72.032A':'Displaced midcervical fracture of left femur, initial encounter for closed fracture',
+  'S72.031A':'Displaced midcervical fracture of right femur, initial encounter for closed fracture',
+  'S72.141A':'Displaced intertrochanteric fracture of right femur, initial encounter for closed fracture',
+  'S72.142A':'Displaced intertrochanteric fracture of left femur, initial encounter for closed fracture',
+  'S82.202A':'Unspecified fracture of shaft of left tibia, initial encounter for closed fracture',
+  'S82.201A':'Unspecified fracture of shaft of right tibia, initial encounter for closed fracture',
+  'S82.842A':'Displaced bimalleolar fracture of left lower leg, initial encounter for closed fracture',
+  'S82.841A':'Displaced bimalleolar fracture of right lower leg, initial encounter for closed fracture',
+  'S52.501A':'Unspecified fracture of the lower end of right radius, initial encounter for closed fracture',
+  'S72.301A':'Unspecified fracture of shaft of right femur, initial encounter for closed fracture',
+  'M17.11':'Unilateral primary osteoarthritis, right knee','M17.12':'Unilateral primary osteoarthritis, left knee',
+  'M16.11':'Unilateral primary osteoarthritis, right hip','M16.12':'Unilateral primary osteoarthritis, left hip',
+  'S82.402A':'Unspecified fracture of shaft of left fibula, initial encounter for closed fracture',
+  'T84.84XA':'Pain due to internal orthopedic prosthetic devices, implants and grafts, initial encounter',
+};
+const PCS_LIB={
+  '0SRS0J9':{d:'Replacement of Left Hip Joint, Femoral Surface with Synthetic Substitute, Cemented, Open Approach',note:'Hemi body part — femoral surface. The body-part assertion gate requires this (not B) when CPT is 27236.'},
+  '0SRR0J9':{d:'Replacement of Right Hip Joint, Femoral Surface with Synthetic Substitute, Cemented, Open Approach',note:'Hemi body part — femoral surface.'},
+  '0SRB0J9':{d:'Replacement of Left Hip Joint with Synthetic Substitute, Cemented, Open Approach',note:'⚠ Body part B = WHOLE hip joint = total hip. Emitting this for a hemiarthroplasty is the CCW-1 incident — the CPT↔PCS contradiction check blocks finalize.'},
+  '0QSH36Z':{d:'Reposition Left Tibia with Intramedullary Internal Fixation Device, Percutaneous Approach',note:'Verified FY2026 table.'},
+};
+/* Production-depth expansion — ortho trauma, arthroplasty, sports, upper extremity, pelvis/acetabulum, E/M.
+   wRVUs illustrative pending PPRRVU26 load; this bank is the drop-in point for the full CMS file. */
+Object.assign(PROC_LIB,{
+ '27235':{name:'Perc pinning femoral neck',desc:'Percutaneous skeletal fixation of femoral fracture, proximal end, neck',wrvu:9.19,glob:'090',region:'Hip',ncci:['clean'],mue:1},
+ '27244':{name:'IT fracture plate/screw',desc:'Treatment of intertrochanteric, peritrochanteric, or subtrochanteric femoral fracture; with plate/screw type implant',wrvu:18.06,glob:'090',region:'Hip',ncci:['27245 PTP pair'],mue:1},
+ '27125':{name:'Hemiarthroplasty (non-fracture)',desc:'Hemiarthroplasty, hip, partial (eg, femoral stem prosthesis, bipolar arthroplasty)',wrvu:16.16,glob:'090',region:'Hip',ncci:['27130 PTP col 2'],mue:1},
+ '27132':{name:'Conversion to THA',desc:'Conversion of previous hip surgery to total hip arthroplasty, with or without autograft or allograft',wrvu:22.61,glob:'090',region:'Hip',ncci:['27130 bundles'],mue:1},
+ '27134':{name:'Revision THA, both components',desc:'Revision of total hip arthroplasty; both components, with or without autograft or allograft',wrvu:26.99,glob:'090',region:'Hip',ncci:['27132 PTP pair'],mue:1},
+ '27137':{name:'Revision THA, acetabulum',desc:'Revision of total hip arthroplasty; acetabular component only, with or without autograft or allograft',wrvu:20.87,glob:'090',region:'Hip',ncci:['clean'],mue:1},
+ '27138':{name:'Revision THA, femoral',desc:'Revision of total hip arthroplasty; femoral component only, with or without allograft',wrvu:21.79,glob:'090',region:'Hip',ncci:['clean'],mue:1},
+ '27486':{name:'Revision TKA, one component',desc:'Revision of total knee arthroplasty, with or without allograft; 1 component',wrvu:19.06,glob:'090',region:'Knee',ncci:['27487 PTP pair'],mue:1},
+ '27487':{name:'Revision TKA, all components',desc:'Revision of total knee arthroplasty, with or without allograft; femoral and entire tibial component',wrvu:22.42,glob:'090',region:'Knee',ncci:['clean'],mue:1},
+ '27524':{name:'ORIF patella',desc:'Open treatment of patellar fracture, with internal fixation and/or partial or complete patellectomy and soft tissue repair',wrvu:10.31,glob:'090',region:'Knee',ncci:['clean'],mue:1},
+ '27535':{name:'ORIF tibial plateau, unicondylar',desc:'Open treatment of tibial fracture, proximal (plateau); unicondylar, includes internal fixation, when performed',wrvu:14.53,glob:'090',region:'Knee',ncci:['27536 PTP pair'],mue:1},
+ '27536':{name:'ORIF tibial plateau, bicondylar',desc:'Open treatment of tibial fracture, proximal (plateau); bicondylar, with or without internal fixation',wrvu:19.23,glob:'090',region:'Knee',ncci:['clean'],mue:1},
+ '27758':{name:'ORIF tibial shaft, plate',desc:'Open treatment of tibial shaft fracture, with plate/screws, with or without cerclage',wrvu:13.87,glob:'090',region:'Tibia/Fibula',ncci:['27759 PTP pair'],mue:1},
+ '27766':{name:'ORIF medial malleolus',desc:'Open treatment of medial malleolus fracture, includes internal fixation, when performed',wrvu:8.19,glob:'090',region:'Ankle',ncci:['clean'],mue:1},
+ '27822':{name:'ORIF trimalleolar, w/o post lip',desc:'Open treatment of trimalleolar ankle fracture, includes internal fixation, when performed, medial and/or lateral malleolus; without fixation of posterior lip',wrvu:12.16,glob:'090',region:'Ankle',ncci:['27814 PTP pair'],mue:1},
+ '27823':{name:'ORIF trimalleolar, w/ post lip',desc:'Open treatment of trimalleolar ankle fracture, includes internal fixation, when performed, medial and/or lateral malleolus; with fixation of posterior lip',wrvu:13.36,glob:'090',region:'Ankle',ncci:['clean'],mue:1},
+ '27827':{name:'ORIF pilon, tibia only',desc:'Open treatment of fracture of weight bearing articular surface/portion of distal tibia (eg, pilon or tibial plafond), with internal fixation; of tibia only',wrvu:14.32,glob:'090',region:'Ankle',ncci:['27828 PTP pair'],mue:1},
+ '27828':{name:'ORIF pilon, tibia + fibula',desc:'Open treatment of fracture of weight bearing articular surface/portion of distal tibia, with internal fixation; of both tibia and fibula',wrvu:16.42,glob:'090',region:'Ankle',ncci:['clean'],mue:1},
+ '25608':{name:'ORIF distal radius, 2 fragments',desc:'Open treatment of distal radial intra-articular fracture or epiphyseal separation; with internal fixation of 2 fragments',wrvu:9.79,glob:'090',region:'Forearm/Wrist',ncci:['25607 PTP pair'],mue:1},
+ '25609':{name:'ORIF distal radius, 3+ fragments',desc:'Open treatment of distal radial intra-articular fracture or epiphyseal separation; with internal fixation of 3 or more fragments',wrvu:12.14,glob:'090',region:'Forearm/Wrist',ncci:['clean'],mue:1},
+ '25605':{name:'Closed tx distal radius w/ manip',desc:'Closed treatment of distal radial fracture or epiphyseal separation; with manipulation',wrvu:4.95,glob:'090',region:'Forearm/Wrist',ncci:['25607 PTP pair'],mue:1},
+ '24515':{name:'ORIF humeral shaft, plate',desc:'Open treatment of humeral shaft fracture with plate/screws, with or without cerclage',wrvu:12.32,glob:'090',region:'Humerus/Elbow',ncci:['24516 PTP pair'],mue:1},
+ '24516':{name:'Humeral shaft IM nail',desc:'Treatment of humeral shaft fracture, with insertion of intramedullary implant, with or without cerclage and/or locking screws',wrvu:12.13,glob:'090',region:'Humerus/Elbow',ncci:['clean'],mue:1},
+ '23615':{name:'ORIF proximal humerus',desc:'Open treatment of proximal humeral (surgical or anatomical neck) fracture, includes internal fixation, when performed, includes repair of tuberosity(s), when performed',wrvu:12.20,glob:'090',region:'Shoulder',ncci:['23472 PTP pair'],mue:1},
+ '23472':{name:'Total shoulder arthroplasty',desc:'Arthroplasty, glenohumeral joint; total shoulder (glenoid and proximal humeral replacement (eg, total shoulder))',wrvu:19.43,glob:'090',region:'Shoulder',ncci:['23615 PTP pair'],mue:1},
+ '28415':{name:'ORIF calcaneus',desc:'Open treatment of calcaneal fracture, includes internal fixation, when performed',wrvu:15.28,glob:'090',region:'Foot',ncci:['clean'],mue:1},
+ '28445':{name:'ORIF talus',desc:'Open treatment of talus fracture, includes internal fixation, when performed',wrvu:14.62,glob:'090',region:'Foot',ncci:['clean'],mue:1},
+ '27216':{name:'Perc fixation pelvic ring',desc:'Percutaneous skeletal fixation of posterior pelvic bone fracture and/or dislocation, for fracture patterns that disrupt the pelvic ring, unilateral',wrvu:13.90,glob:'090',region:'Pelvis',ncci:['clean'],mue:1},
+ '27217':{name:'ORIF anterior pelvic ring',desc:'Open treatment of anterior pelvic bone fracture and/or dislocation for fracture patterns that disrupt the pelvic ring, unilateral, includes internal fixation, when performed',wrvu:15.62,glob:'090',region:'Pelvis',ncci:['27218 PTP pair'],mue:1},
+ '27218':{name:'ORIF posterior pelvic ring',desc:'Open treatment of posterior pelvic bone fracture and/or dislocation for fracture patterns that disrupt the pelvic ring, unilateral, includes internal fixation, when performed',wrvu:20.03,glob:'090',region:'Pelvis',ncci:['clean'],mue:1},
+ '27226':{name:'ORIF acetabulum, wall',desc:'Open treatment of posterior or anterior acetabular wall fracture, with internal fixation',wrvu:15.50,glob:'090',region:'Pelvis',ncci:['27227 PTP pair'],mue:1},
+ '27227':{name:'ORIF acetabulum, column',desc:'Open treatment of acetabular fracture(s) involving anterior or posterior (one) column, or a fracture running transversely across the acetabulum, with internal fixation',wrvu:21.85,glob:'090',region:'Pelvis',ncci:['27228 PTP pair'],mue:1},
+ '27228':{name:'ORIF acetabulum, both columns',desc:'Open treatment of acetabular fracture(s) involving anterior and posterior (two) columns, includes T-fracture and both column fracture with complete articular detachment, with internal fixation',wrvu:24.90,glob:'090',region:'Pelvis',ncci:['clean'],mue:1},
+ '20690':{name:'Ex-fix, uniplane',desc:'Application of a uniplane (pins or wires in 1 plane), unilateral, external fixation system',wrvu:7.27,glob:'090',region:'Other',ncci:['bundles into definitive fixation unless -59'],mue:1},
+ '20692':{name:'Ex-fix, multiplane',desc:'Application of a multiplane (pins or wires in more than 1 plane), unilateral, external fixation system (eg, Ilizarov, Monticelli type)',wrvu:10.90,glob:'090',region:'Other',ncci:['clean'],mue:1},
+ '11012':{name:'Debridement open fracture',desc:'Debridement including removal of foreign material at the site of an open fracture and/or an open dislocation (eg, excisional debridement); skin, subcutaneous tissue, muscle fascia, muscle, and bone',wrvu:6.88,glob:'000',region:'Other',ncci:['clean'],mue:2},
+ '29881':{name:'Knee scope, meniscectomy',desc:'Arthroscopy, knee, surgical; with meniscectomy (medial OR lateral, including any meniscal shaving) including debridement/shaving of articular cartilage (chondroplasty), same or separate compartment(s), when performed',wrvu:5.71,glob:'090',region:'Knee',ncci:['29877 bundles'],mue:1},
+ '29827':{name:'Shoulder scope, rotator cuff repair',desc:'Arthroscopy, shoulder, surgical; with rotator cuff repair',wrvu:15.11,glob:'090',region:'Shoulder',ncci:['29826 bundles unless -59'],mue:1},
+ '29806':{name:'Shoulder scope, capsulorrhaphy',desc:'Arthroscopy, shoulder, surgical; capsulorrhaphy',wrvu:14.51,glob:'090',region:'Shoulder',ncci:['clean'],mue:1},
+ '27650':{name:'Achilles tendon repair',desc:'Repair, primary, open or percutaneous, ruptured Achilles tendon',wrvu:10.55,glob:'090',region:'Ankle',ncci:['clean'],mue:1},
+ '99203':{name:'Office visit, new, low MDM',desc:'Office or other outpatient visit for the evaluation and management of a new patient... low level of medical decision making (30-44 minutes)',wrvu:1.60,glob:'XXX',region:'E/M',ncci:['—'],mue:1},
+ '99204':{name:'Office visit, new, moderate MDM',desc:'Office or other outpatient visit for the evaluation and management of a new patient... moderate level of medical decision making (45-59 minutes)',wrvu:2.60,glob:'XXX',region:'E/M',ncci:['—'],mue:1},
+ '99205':{name:'Office visit, new, high MDM',desc:'Office or other outpatient visit for the evaluation and management of a new patient... high level of medical decision making (60-74 minutes)',wrvu:3.50,glob:'XXX',region:'E/M',ncci:['—'],mue:1},
+ '99213':{name:'Office visit, established, low MDM',desc:'Office or other outpatient visit for the evaluation and management of an established patient... low level of medical decision making (20-29 minutes)',wrvu:1.30,glob:'XXX',region:'E/M',ncci:['—'],mue:1},
+ '99214':{name:'Office visit, established, moderate MDM',desc:'Office or other outpatient visit for the evaluation and management of an established patient... moderate level of medical decision making (30-39 minutes)',wrvu:1.92,glob:'XXX',region:'E/M',ncci:['—'],mue:1},
+ '99215':{name:'Office visit, established, high MDM',desc:'Office or other outpatient visit for the evaluation and management of an established patient... high level of medical decision making (40-54 minutes)',wrvu:2.80,glob:'XXX',region:'E/M',ncci:['—'],mue:1},
+ '99223':{name:'Initial hospital care, high',desc:'Initial hospital inpatient or observation care, per day... high level of medical decision making (75 minutes)',wrvu:3.50,glob:'XXX',region:'E/M',ncci:['—'],mue:1},
+ '99232':{name:'Subsequent hospital care, moderate',desc:'Subsequent hospital inpatient or observation care, per day... moderate level of medical decision making (35 minutes)',wrvu:1.59,glob:'XXX',region:'E/M',ncci:['—'],mue:1},
+ '99024':{name:'Post-op visit (global)',desc:'Postoperative follow-up visit, normally included in the surgical package, to indicate that an evaluation and management service was performed during a postoperative period for a reason(s) related to the original procedure',wrvu:0.00,glob:'XXX',region:'E/M',ncci:['—'],mue:1},
+});
+Object.assign(ICD_LIB,{
+ 'S72.001A':'Fracture of unspecified part of neck of right femur, initial encounter for closed fracture',
+ 'S72.002A':'Fracture of unspecified part of neck of left femur, initial encounter for closed fracture',
+ 'S72.101A':'Unspecified trochanteric fracture of right femur, initial encounter for closed fracture',
+ 'S72.102A':'Unspecified trochanteric fracture of left femur, initial encounter for closed fracture',
+ 'S72.302A':'Unspecified fracture of shaft of left femur, initial encounter for closed fracture',
+ 'S72.401A':'Unspecified fracture of lower end of right femur, initial encounter for closed fracture',
+ 'S72.402A':'Unspecified fracture of lower end of left femur, initial encounter for closed fracture',
+ 'S82.101A':'Unspecified fracture of upper end of right tibia, initial encounter for closed fracture',
+ 'S82.102A':'Unspecified fracture of upper end of left tibia, initial encounter for closed fracture',
+ 'S42.201A':'Unspecified fracture of upper end of right humerus, initial encounter for closed fracture',
+ 'S42.202A':'Unspecified fracture of upper end of left humerus, initial encounter for closed fracture',
+ 'S42.301A':'Unspecified fracture of shaft of humerus, right arm, initial encounter for closed fracture',
+ 'S42.302A':'Unspecified fracture of shaft of humerus, left arm, initial encounter for closed fracture',
+ 'S52.502A':'Unspecified fracture of the lower end of left radius, initial encounter for closed fracture',
+ 'S92.001A':'Unspecified fracture of right calcaneus, initial encounter for closed fracture',
+ 'S92.002A':'Unspecified fracture of left calcaneus, initial encounter for closed fracture',
+ 'M25.551':'Pain in right hip','M25.552':'Pain in left hip',
+ 'Z96.641':'Presence of right artificial hip joint','Z96.642':'Presence of left artificial hip joint',
+ 'Z47.1':'Aftercare following joint replacement surgery',
+});
+/* Nonunion / malunion family — repair codes + subsequent-encounter 7th characters (K = nonunion, P = malunion) */
+Object.assign(PROC_LIB,{
+ '27470':{name:'Repair nonunion/malunion, femur (no graft)',desc:'Repair, nonunion or malunion, femur, distal to head and neck; without graft (eg, compression technique)',wrvu:17.10,glob:'090',region:'Femur',ncci:['20902 bone graft bundles unless -59'],mue:1},
+ '27472':{name:'Repair nonunion/malunion, femur + autograft',desc:'Repair, nonunion or malunion, femur, distal to head and neck; with iliac or other autograft (includes obtaining graft)',wrvu:18.29,glob:'090',region:'Femur',ncci:['20902 bundles'],mue:1},
+ '27720':{name:'Repair nonunion/malunion, tibia (no graft)',desc:'Repair of nonunion or malunion, tibia; without graft (eg, compression technique)',wrvu:14.71,glob:'090',region:'Tibia/Fibula',ncci:['27750 PTP col 2'],mue:1},
+ '27722':{name:'Repair nonunion/malunion, tibia + sliding graft',desc:'Repair of nonunion or malunion, tibia; with sliding graft',wrvu:15.72,glob:'090',region:'Tibia/Fibula',ncci:['clean'],mue:1},
+ '27724':{name:'Repair nonunion/malunion, tibia + autograft',desc:'Repair of nonunion or malunion, tibia; with iliac or other autograft (includes obtaining graft)',wrvu:17.87,glob:'090',region:'Tibia/Fibula',ncci:['20902 bundles'],mue:1},
+ '27725':{name:'Repair nonunion, tibia, by synostosis',desc:'Repair of nonunion or malunion, tibia; by synostosis, with fibula, any method',wrvu:18.65,glob:'090',region:'Tibia/Fibula',ncci:['clean'],mue:1},
+ '24430':{name:'Repair nonunion/malunion, humerus (no graft)',desc:'Repair of nonunion or malunion, humerus; without graft (eg, compression technique)',wrvu:14.30,glob:'090',region:'Humerus/Elbow',ncci:['24515 PTP pair'],mue:1},
+ '24435':{name:'Repair nonunion/malunion, humerus + autograft',desc:'Repair of nonunion or malunion, humerus; with iliac or other autograft (includes obtaining graft)',wrvu:15.36,glob:'090',region:'Humerus/Elbow',ncci:['clean'],mue:1},
+ '25400':{name:'Repair nonunion/malunion, radius or ulna (no graft)',desc:'Repair of nonunion or malunion, radius OR ulna; without graft (eg, compression technique)',wrvu:13.13,glob:'090',region:'Forearm/Wrist',ncci:['clean'],mue:1},
+ '25405':{name:'Repair nonunion/malunion, radius or ulna + autograft',desc:'Repair of nonunion or malunion, radius OR ulna; with autograft (includes obtaining graft)',wrvu:15.34,glob:'090',region:'Forearm/Wrist',ncci:['20902 bundles'],mue:1},
+ '25420':{name:'Repair nonunion/malunion, radius and ulna + autograft',desc:'Repair of nonunion or malunion, radius AND ulna; with autograft (includes obtaining graft)',wrvu:16.63,glob:'090',region:'Forearm/Wrist',ncci:['clean'],mue:1},
+ '23485':{name:'Clavicle nonunion/malunion ORIF',desc:'Open treatment of clavicular nonunion or malunion, with or without internal or external fixation, with iliac or other autogenous bone graft (includes obtaining graft)',wrvu:13.90,glob:'090',region:'Shoulder',ncci:['clean'],mue:1},
+ '28320':{name:'Repair nonunion/malunion, tarsal',desc:'Repair, nonunion or malunion; tarsal bones',wrvu:12.00,glob:'090',region:'Foot',ncci:['clean'],mue:1},
+ '28322':{name:'Repair nonunion/malunion, metatarsal',desc:'Repair, nonunion or malunion; metatarsal, with or without bone graft (includes obtaining graft)',wrvu:11.31,glob:'090',region:'Foot',ncci:['clean'],mue:1},
+});
+Object.assign(ICD_LIB,{
+ 'S72.002K':'Fracture of unspecified part of neck of left femur, subsequent encounter for closed fracture with nonunion',
+ 'S72.301K':'Unspecified fracture of shaft of right femur, subsequent encounter for closed fracture with nonunion',
+ 'S72.302P':'Unspecified fracture of shaft of left femur, subsequent encounter for closed fracture with malunion',
+ 'S82.201K':'Unspecified fracture of shaft of right tibia, subsequent encounter for closed fracture with nonunion',
+ 'S82.202K':'Unspecified fracture of shaft of left tibia, subsequent encounter for closed fracture with nonunion',
+ 'S82.202P':'Unspecified fracture of shaft of left tibia, subsequent encounter for closed fracture with malunion',
+ 'S42.301K':'Unspecified fracture of shaft of humerus, right arm, subsequent encounter for fracture with nonunion',
+ 'S52.501K':'Unspecified fracture of the lower end of right radius, subsequent encounter for fracture with nonunion',
+});
+const SYN={hemi:'27236',hemiarthroplasty:'27236',hemiarthroplasties:'27236',hemis:'27236','total knee':'27447',tka:'27447','knee replacement':'27447','total hip':'27130',tha:'27130','hip replacement':'27130','tibial nail':'27759','tibial nails':'27759','tibia nail':'27759',tibial:'27759','tibial shaft':'27759','it nail':'27245',intertroch:'27245',intertrochanteric:'27245',cephalomedullary:'27245','hip nail':'27245',ankle:'27814|27792','ankle orif':'27814|27792','distal radius':'25607',wrist:'25607','femoral nail':'27506','femur nail':'27506','hardware removal':'20680',hardware:'20680'};
+
+function mkCase(id,dos,cpt,lat,icd,init,age,sex,fac,setting,tags,comp,status,approach,anes,ebl){
+  const p=PROC_LIB[cpt];
+  return {id,dos,cpt,mods:[lat==='Left'?'LT':lat==='Right'?'RT':''],icd,proc:p.name,region:p.region,lat,wrvu:p.wrvu,init,age,sex,mrn4:String(1000+((id*37)%9000)).slice(0,4),fac,setting,tags,comp,status,approach,anes,ebl,role:'Primary surgeon',outcome:comp?'Complication — see note':'Routine recovery',fu:'',desc100:(p.name+', '+lat.toLowerCase()).slice(0,100)};
+}
+let CASES=[
+ mkCase(1,'2026-01-05','27236','Left',['S72.032A'],'JM',81,'F','Duke University Hospital','Inpatient',['fragility fracture'],false,'confirmed','Direct lateral (Hardinge)','Spinal','150 mL'),
+ mkCase(2,'2026-01-09','27245','Right',['S72.141A'],'RS',77,'F','Duke University Hospital','Inpatient',['fragility fracture'],false,'confirmed','Percutaneous','Spinal','75 mL'),
+ mkCase(3,'2026-01-16','27759','Left',['S82.202A'],'TB',24,'M','Duke University Hospital','Inpatient',['polytrauma','teaching case'],false,'confirmed','Suprapatellar','General','100 mL'),
+ mkCase(4,'2026-01-22','27447','Right',['M17.11'],'DK',66,'M','Duke Regional','HOPD',['elective'],false,'confirmed','Medial parapatellar','Spinal','50 mL'),
+ mkCase(5,'2026-01-30','27814','Left',['S82.842A'],'AL',48,'F','Duke Regional','ASC',[],false,'confirmed','Direct lateral + medial','General','25 mL'),
+ mkCase(6,'2026-02-06','27236','Right',['S72.031A'],'GH',88,'M','Duke University Hospital','Inpatient',['fragility fracture','research:hip-fx'],true,'confirmed','Direct lateral (Hardinge)','Spinal','200 mL'),
+ mkCase(7,'2026-02-11','27759','Right',['S82.201A'],'MN',31,'M','Duke University Hospital','Inpatient',['polytrauma'],false,'confirmed','Suprapatellar','General','120 mL'),
+ mkCase(8,'2026-02-14','27130','Left',['M16.12'],'PW',59,'F','Duke Regional','HOPD',['elective'],false,'confirmed','Posterior','Spinal','250 mL'),
+ mkCase(9,'2026-02-20','27245','Left',['S72.142A'],'EC',84,'F','Duke University Hospital','Inpatient',['fragility fracture'],false,'confirmed','Percutaneous','Spinal','60 mL'),
+ mkCase(10,'2026-02-26','25607','Right',['S52.501A'],'KF',52,'F','Duke Regional','ASC',[],false,'confirmed','Volar','Regional block','20 mL'),
+ mkCase(11,'2026-03-04','27236','Left',['S72.032A'],'WB',79,'M','Duke University Hospital','Inpatient',['fragility fracture'],false,'confirmed','Direct lateral (Hardinge)','Spinal','175 mL'),
+ mkCase(12,'2026-03-09','27506','Right',['S72.301A'],'JT',28,'M','Duke University Hospital','Inpatient',['polytrauma','teaching case'],false,'confirmed','Antegrade piriformis','General','300 mL'),
+ mkCase(13,'2026-03-17','27447','Left',['M17.12'],'SV',71,'F','Duke Regional','HOPD',['elective'],false,'confirmed','Medial parapatellar','Spinal','40 mL'),
+ mkCase(14,'2026-03-24','27759','Left',['S82.202A'],'OD',45,'M','Duke University Hospital','Inpatient',[],false,'confirmed','Suprapatellar','General','90 mL'),
+ mkCase(15,'2026-03-30','27245','Right',['S72.141A'],'HB',91,'F','Duke University Hospital','Inpatient',['fragility fracture'],false,'confirmed','Percutaneous','Spinal','50 mL'),
+ mkCase(16,'2026-04-07','27236','Right',['S72.031A'],'LR',83,'F','Duke University Hospital','Inpatient',['fragility fracture'],false,'confirmed','Direct lateral (Hardinge)','Spinal','160 mL'),
+ mkCase(17,'2026-04-13','27792','Right',['S82.841A'],'CN',36,'M','Duke Regional','ASC',[],false,'confirmed','Lateral','General','15 mL'),
+ mkCase(18,'2026-04-21','27130','Right',['M16.11'],'BM',63,'M','Duke Regional','HOPD',['elective'],false,'confirmed','Posterior','Spinal','225 mL'),
+ mkCase(19,'2026-04-28','27759','Right',['S82.201A'],'FA',19,'M','Duke University Hospital','Inpatient',['teaching case'],false,'confirmed','Suprapatellar','General','110 mL'),
+ mkCase(20,'2026-05-05','27236','Left',['S72.032A'],'VP',76,'F','Duke University Hospital','Inpatient',['fragility fracture','research:hip-fx'],false,'confirmed','Direct lateral (Hardinge)','Spinal','140 mL'),
+ mkCase(21,'2026-05-12','27447','Right',['M17.11'],'IM',68,'F','Duke Regional','HOPD',['elective'],true,'confirmed','Medial parapatellar','Spinal','60 mL'),
+ mkCase(22,'2026-05-19','27245','Left',['S72.142A'],'NG',87,'M','Duke University Hospital','Inpatient',['fragility fracture'],false,'confirmed','Percutaneous','Spinal','80 mL'),
+ mkCase(23,'2026-05-27','20680','Left',['T84.84XA'],'QT',41,'F','Duke Regional','ASC',[],false,'confirmed','Prior incision','MAC','10 mL'),
+ mkCase(24,'2026-06-03','27759','Left',['S82.202A'],'ZH',29,'M','Duke University Hospital','Inpatient',['polytrauma'],false,'confirmed','Suprapatellar','General','130 mL'),
+ mkCase(25,'2026-06-10','27236','Right',['S72.031A'],'UK',85,'F','Duke University Hospital','Inpatient',['fragility fracture'],false,'confirmed','Direct lateral (Hardinge)','Spinal','170 mL'),
+ mkCase(26,'2026-06-17','27814','Right',['S82.841A'],'YS',55,'M','Duke Regional','ASC',[],false,'needs_review','Direct lateral + medial','General','30 mL'),
+ mkCase(27,'2026-06-24','27447','Left',['M17.12'],'AJ',73,'M','Duke Regional','HOPD',['elective'],false,'confirmed','Medial parapatellar','Spinal','45 mL'),
+ mkCase(28,'2026-07-08','27236','Left',['S72.032A'],'RB',80,'M','Duke University Hospital','Inpatient',['fragility fracture'],false,'confirmed','Direct lateral (Hardinge)','Spinal','155 mL'),
+ mkCase(29,'2026-07-21','27759','Right',['S82.201A'],'MC',38,'F','Duke University Hospital','Inpatient',[],false,'needs_review','Suprapatellar','General','95 mL'),
+ mkCase(30,'2026-08-11','27245','Right',['S72.141A'],'DL',89,'F','Duke University Hospital','Inpatient',['fragility fracture'],false,'confirmed','Percutaneous','Spinal','70 mL'),
+];
+try{const s=localStorage.getItem('ccw_added');if(s){JSON.parse(s).forEach(c=>{if(!CASES.find(x=>x.id===c.id))CASES.push(c)})}}catch(e){}
+
+/* Implant vendor + type seed (AJRR component block — Mfg/ComponentName; Cat/Lot stays SCAN) */
+const IMPLANT_SEED={
+ 1:['Stryker','Accolade II stem · UHR bipolar head'],2:['Stryker','Gamma3 cephalomedullary nail 180'],3:['Stryker','T2 Alpha tibial nail 10×345'],
+ 4:['Zimmer Biomet','Persona PS total knee'],5:['DePuy Synthes','3.5 LCP distal fibula + medial malleolar screws'],6:['Zimmer Biomet','Avenir Complete stem · bipolar head'],
+ 7:['DePuy Synthes','Expert tibial nail 11×360'],8:['DePuy Synthes','Corail stem · Pinnacle cup THA'],9:['DePuy Synthes','TFN-Advanced 170'],
+ 10:['Stryker','VariAx 2 volar distal radius plate'],11:['Stryker','Accolade II stem · UHR bipolar head'],12:['Synthes','Antegrade femoral nail 12×420'],
+ 13:['Stryker','Triathlon CR total knee'],14:['Stryker','T2 Alpha tibial nail 9×330'],15:['Stryker','Gamma3 nail 200'],
+ 16:['Zimmer Biomet','Avenir Complete stem · bipolar head'],17:['Smith+Nephew','EVOS Mini lateral malleolus plate'],18:['Stryker','Accolade II · Trident II THA'],
+ 19:['DePuy Synthes','Expert tibial nail 10×345'],20:['Stryker','Accolade II stem · UHR bipolar head'],21:['Zimmer Biomet','Persona PS total knee'],
+ 22:['Stryker','Gamma3 nail 180'],23:['—','Hardware removal — no implant'],24:['Stryker','T2 Alpha tibial nail 11×375'],
+ 25:['Zimmer Biomet','Avenir Complete stem · bipolar head'],26:['DePuy Synthes','3.5 LCP bimalleolar set'],27:['Stryker','Triathlon CR total knee'],
+ 28:['Stryker','Accolade II stem · UHR bipolar head'],29:['Stryker','T2 Alpha tibial nail 10×345'],30:['DePuy Synthes','TFN-Advanced 200'],
+ 31:['Stryker','T2 Alpha tibial nail 10×345'],
+};
+CASES.forEach(c=>{const s=IMPLANT_SEED[c.id]||['—','—'];c.vendor=c.vendor||s[0];c.imptype=c.imptype||s[1]});
+/* Tag overrides — CRUD persistence across sessions (F7) */
+try{const t=JSON.parse(localStorage.getItem('ccw_tags')||'{}');Object.entries(t).forEach(([id,tags])=>{const c=CASES.find(x=>x.id===+id);if(c)c.tags=tags})}catch(e){}
+function persistTags(){try{const m={};CASES.forEach(c=>m[c.id]=c.tags);localStorage.setItem('ccw_tags',JSON.stringify(m))}catch(e){}}
+function allTags(){const s=new Set();CASES.forEach(c=>c.tags.forEach(t=>s.add(t)));return [...s].sort()}
+function addTagPrompt(id,val){
+  const c=CASES.find(x=>x.id===id);if(!c)return;
+  const t=(val||'').trim().toLowerCase();if(!t)return;
+  if(!c.tags.includes(t)){c.tags.push(t);persistTags();refreshAccount();renderTable();openCase(id);toast('Tag "'+t+'" added'+(allTags().includes(t)?'':' (new)'))}
+}
+function removeTag(id,tag){
+  const c=CASES.find(x=>x.id===id);if(!c)return;
+  c.tags=c.tags.filter(x=>x!==tag);persistTags();renderTable();openCase(id);toast('Tag "'+tag+'" removed');
+}
+
+/* ============================== COLUMN MODEL ============================== */
+const COLS=[
+ {k:'dos',l:'Date of service',layer:'Core',src:'AUTO',render:c=>fmtD(c.dos)},
+ {k:'proc',l:'Procedure',layer:'Core',src:'DERIVED',render:c=>`<b>${c.proc}</b>`},
+ {k:'cpt',l:'CPT',layer:'Core',src:'DERIVED',render:c=>`<span class="codechip cpt" onclick="event.stopPropagation();openCode('${c.cpt}')"><small>CPT</small>${c.cpt}${c.mods[0]?'-'+c.mods[0]:''}</span>`},
+ {k:'icd',l:'ICD-10-CM',layer:'Core',src:'DERIVED',render:c=>c.icd.map(i=>`<span class="codechip icd"><small>ICD</small>${i}</span>`).join(' ')},
+ {k:'lat',l:'Laterality',layer:'Core',src:'DERIVED',render:c=>c.lat},
+ {k:'region',l:'Anatomic region',layer:'Core',src:'DERIVED',render:c=>c.region},
+ {k:'wrvu',l:'wRVU',layer:'Core',src:'DERIVED',render:c=>`<b class="mono" style="color:var(--chip-rvu)">${c.wrvu.toFixed(2)}</b>`},
+ {k:'fac',l:'Facility',layer:'Core',src:'SYSTEM',render:c=>c.fac},
+ {k:'setting',l:'Setting',layer:'Core',src:'ASK',render:c=>c.setting},
+ {k:'age',l:'Age',layer:'Core',src:'AUTO',render:c=>c.age},
+ {k:'sex',l:'Sex',layer:'Core',src:'AUTO',render:c=>c.sex},
+ {k:'init',l:'Initials',layer:'Core',src:'AUTO',render:c=>c.init},
+ {k:'mrn',l:'MRN (last 4)',layer:'Core',src:'ASK',render:c=>'••'+c.mrn4},
+ {k:'role',l:'Role',layer:'Core',src:'ASK',render:c=>c.role},
+ {k:'tags',l:'Tags',layer:'Core',src:'USER',render:c=>c.tags.map(t=>`<span class="tag">${t}</span>`).join('')||'<span style="color:var(--ink3)">—</span>'},
+ {k:'comp',l:'Compl.',layer:'Core',src:'ASK',render:c=>`<span class="dot ${c.comp?'red':'grey'}" title="${c.comp?'Complication':'None'}"></span>`},
+ {k:'status',l:'Status',layer:'Core',src:'—',render:c=>c.status==='confirmed'?'<span class="badge confirmed">confirmed</span>':'<span class="badge auto">needs review</span>'},
+ {k:'fu',l:'Last follow-up',layer:'ABOS',src:'ASK',render:c=>c.fu||'<span style="color:var(--ink3)">due</span>'},
+ {k:'desc100',l:'Description (≤100)',layer:'ABOS',src:'DERIVED',render:c=>`<span style="white-space:normal">${c.desc100}</span> <span class="mono" style="font-size:10px;color:var(--ink3)">${c.desc100.length}/100</span>`},
+ {k:'outcome',l:'Outcome / status',layer:'ABOS',src:'ASK',render:c=>c.outcome},
+ {k:'approach',l:'Surgical approach',layer:'AJRR',src:'ASK',render:c=>c.approach},
+ {k:'anes',l:'Anesthesia',layer:'AJRR',src:'ASK',render:c=>c.anes},
+ {k:'vendor',l:'Implant vendor',layer:'AJRR',src:'ASK',render:c=>c.vendor||'—'},
+ {k:'imptype',l:'Implant type',layer:'AJRR',src:'ASK',render:c=>`<span style="white-space:normal;max-width:220px;display:inline-block">${c.imptype||'—'}</span>`},
+ {k:'lot',l:'Cat / Lot',layer:'AJRR',src:'SCAN',render:c=>c.vendor&&c.vendor!=='—'?'<span class="badge auto">scan pending</span>':'<span style="color:var(--ink3)">n/a</span>'},
+ {k:'asa',l:'ASA class',layer:'AJRR',src:'ASK',render:c=>c.age>80?'III':'II'},
+ {k:'ebl',l:'EBL',layer:'Trauma',src:'ASK',render:c=>c.ebl},
+ {k:'ota',l:'OTA/AO class',layer:'Trauma',src:'ASK',render:c=>({'27759':'42-A/B','27245':'31-A','27236':'31-B','27506':'32-A/B','27814':'44-B','27792':'44-B','25607':'23-A'}[c.cpt]||'—')},
+ {k:'tts',l:'Time to surgery',layer:'Trauma',src:'DERIVED',render:c=>['27236','27245'].includes(c.cpt)?'<28 h':'—'},
+];
+const PRESETS={
+ core:['dos','proc','cpt','lat','wrvu','fac','tags','comp','status'],
+ abos:['init','mrn','age','sex','fac','dos','fu','icd','cpt','desc100','region','setting','comp','outcome'],
+ ajrr:['dos','proc','cpt','lat','approach','anes','vendor','imptype','lot','asa','status'],
+ trauma:['dos','proc','cpt','lat','ota','tts','ebl','tags','comp','status'],
+};
+let visible=[...PRESETS.core], curPreset='core', sortK='dos', sortDir=-1, logFilter=null;
+
+/* ============================== SHELL ============================== */
+const $=id=>document.getElementById(id);
+const fmtD=d=>{const [y,m,dd]=d.split('-');return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+(+dd)};
+const usd=n=>'$'+Math.round(n).toLocaleString();
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),3600)}
+function toggleSb(){$('app').classList.toggle('sbhide')}
+function togglePop(e){e.stopPropagation();const open=$('rvu-pop').classList.toggle('open');$('rvu-toggle').setAttribute('aria-expanded',open)}
+document.addEventListener('click',e=>{if(!e.target.closest('.rvu-acct')){$('rvu-pop').classList.remove('open');$('rvu-toggle').setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeAll();$('rvu-pop').classList.remove('open');document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();go('search');$('sbox').focus()}
+});
+function closeAll(){$('coldrawer').classList.remove('open');$('detaildrawer').classList.remove('open');$('overlay').classList.remove('on')}
+
+const CRUMBS={
+ home:()=>`<b>New op note</b>`,
+ note:()=>`<button class="back" onclick="go('home')" aria-label="Back">←</button><b>Left Tibial Shaft Intramedullary Nailing</b> ✎ <span class="pill ${noteFinal?'final':'draft'}">${noteFinal?'Finalized':'Draft'}</span><span class="vchip">🕐 v2</span>`,
+ log:()=>`<b>Clinician Cowork</b><span style="color:var(--ink3)">/</span><span>Case Log</span>`,
+ search:()=>`<b>Clinician Cowork</b><span style="color:var(--ink3)">/</span><span>RVU &amp; Code Search</span>`,
+};
+function topActions(v){
+  if(v==='note'){
+    return `<button class="btn" onclick="copyNote()">⧉ Copy note</button><button class="btn dark" id="finalizeBtn" onclick="finalizeNote()" ${noteFinal?'disabled':(gapsOpen()?'disabled':'')}>${noteFinal?'Finalized ✓ · in case log':(gapsOpen()?`Finalize · ${gapsOpen()} gap${gapsOpen()>1?'s':''}`:'Finalize & push to case log')}</button>`;
+  }
+  return '';
+}
+function go(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  $('view-'+v).classList.add('on');
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('on'));
+  const map={home:'sbi-home',search:'sbi-search',log:'sbi-log'};
+  if(map[v])$(map[v]).classList.add('on');
+  $('crumb').innerHTML=CRUMBS[v]?CRUMBS[v]():'';
+  $('topactions').innerHTML=topActions(v);
+  document.querySelector('.content').scrollTop=0;
+}
+function artTab(t){
+  ['note','codes','rvu','diff'].forEach(x=>{$('at-'+x).classList.toggle('on',x===t);$('tp-'+x).classList.toggle('on',x===t)});
+}
+
+/* ============================== RVU ACCOUNT ============================== */
+function refreshAccount(){
+  const ytd=CASES.reduce((s,c)=>s+c.wrvu,0);
+  const mtd=CASES.filter(c=>c.dos.startsWith('2026-08')).reduce((s,c)=>s+c.wrvu,0);
+  const today=CASES.filter(c=>c.dos==='2026-08-24').reduce((s,c)=>s+c.wrvu,0);
+  $('hd-mtd').textContent=mtd.toFixed(1);$('hd-ytd').textContent=ytd.toFixed(1);
+  $('hd-usd').textContent='≈'+usd(mtd*CF_QP)+' QP';
+  $('p-today').textContent=today.toFixed(1);$('p-mtd').textContent=mtd.toFixed(1);$('p-ytd').textContent=ytd.toFixed(1);
+  $('p-usd-qp').textContent=usd(ytd*CF_QP);$('p-usd-nqp').textContent=usd(ytd*CF_NQP);
+  const months=['01','02','03','04','05','06','07','08'];
+  const vals=months.map(m=>CASES.filter(c=>c.dos.startsWith('2026-'+m)).reduce((s,c)=>s+c.wrvu,0));
+  const mx=Math.max(...vals,1);
+  $('spark').innerHTML=vals.map((v,i)=>`<div class="bar ${i===7?'cur':''}" style="height:${Math.max(6,v/mx*100)}%" title="${v.toFixed(1)} wRVU"></div>`).join('');
+  $('spark-lbls').innerHTML=['J','F','M','A','M','J','J','A'].map(l=>`<span>${l}</span>`).join('');
+  const by={};CASES.forEach(c=>{by[c.cpt]=(by[c.cpt]||{n:0,w:0});by[c.cpt].n++;by[c.cpt].w+=c.wrvu});
+  $('topcpts').innerHTML=Object.entries(by).sort((a,b)=>b[1].w-a[1].w).slice(0,4)
+    .map(([k,v])=>`<div class="topcpt"><span class="mono"><b>${k}</b> ${PROC_LIB[k].name}</span><span class="mono">${v.n} · ${v.w.toFixed(1)}</span></div>`).join('');
+  const conf=CASES.filter(c=>c.status==='confirmed').length;
+  const comps=CASES.filter(c=>c.comp).length;
+  $('st-cases').textContent=CASES.length;$('st-cases-sub').textContent=conf+' confirmed';
+  $('st-wrvu').textContent=ytd.toFixed(1);$('st-wrvu-sub').textContent='≈'+usd(ytd*CF_QP)+' QP / '+usd(ytd*CF_NQP)+' non-QP';
+  $('st-mtd').textContent=mtd.toFixed(1);$('st-mtd-usd').textContent=usd(mtd*CF_QP);
+  $('st-review').textContent=CASES.length-conf;
+  $('st-comp-sub').textContent='complication rate '+(comps/CASES.length*100).toFixed(1)+'% ('+comps+' of '+CASES.length+')';
+}
+
+/* ============================== CASE LOG ============================== */
+function setView(p,btn){curPreset=p;visible=[...PRESETS[p]];document.querySelectorAll('.viewsrow .preset').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderTable()}
+function openColumns(){
+  $('overlay').classList.add('on');$('coldrawer').classList.add('open');
+  const layers=['Core','ABOS','AJRR','Trauma'];
+  $('colbody').innerHTML=layers.map(L=>{
+    const cols=COLS.filter(c=>c.layer===L);
+    return `<div class="layer-h"><h5>${L==='Core'?'Core — 18 fields':L==='ABOS'?'ABOS Scribe layer — 14 fields':L==='AJRR'?'AJRR Procedure layer — surgical core':'Trauma layer — 26 fields'}</h5><span class="cnt">${cols.filter(c=>visible.includes(c.k)).length}/${cols.length} shown</span></div>`+
+    cols.map(c=>`<label class="colitem"><input type="checkbox" ${visible.includes(c.k)?'checked':''} onchange="toggleCol('${c.k}',this.checked)"> ${c.l}<span class="src badge ${c.src==='AUTO'?'auto':c.src==='DERIVED'?'derived':c.src==='SCAN'?'review':'system'}">${c.src}</span></label>`).join('');
+  }).join('')+`<p style="font-size:11.5px;color:var(--ink2);margin-top:16px;line-height:1.6">Layers are additive over the shared core (schema 03): one hemi in a Part II year satisfies Core + ABOS + AJRR from a single capture. Column sets, order, filters and sort persist as saved views.</p>`;
+}
+function toggleCol(k,on){if(on&&!visible.includes(k))visible.push(k);if(!on)visible=visible.filter(x=>x!==k);renderTable();openColumns()}
+function sortBy(k){if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=-1}renderTable()}
+function rowsFiltered(){
+  let rows=[...CASES];
+  if(logFilter)rows=rows.filter(logFilter.fn);
+  rows.sort((a,b)=>{let va=a[sortK],vb=b[sortK];if(typeof va==='string')return va<vb?sortDir:-sortDir;return (va-vb)*-sortDir});
+  return rows;
+}
+function renderTable(hlId){
+  const cols=COLS.filter(c=>visible.includes(c.k)).sort((a,b)=>visible.indexOf(a.k)-visible.indexOf(b.k));
+  $('thead').innerHTML='<tr>'+cols.map(c=>`<th onclick="sortBy('${c.k}')">${c.l} ${sortK===c.k?`<span class="arr">${sortDir<0?'▼':'▲'}</span>`:''}</th>`).join('')+'</tr>';
+  const rows=rowsFiltered();
+  $('tbody').innerHTML=rows.map(c=>`<tr class="datarow ${c.id===hlId?'hl':''}" tabindex="0" role="button" aria-label="Open case: ${c.proc}, ${fmtD(c.dos)}" onclick="openCase(${c.id})" onkeydown="if(event.key==='Enter')openCase(${c.id})">`+cols.map(col=>`<td>${col.render(c)}</td>`).join('')+'</tr>').join('');
+  $('rowcount').textContent=rows.length+' of '+CASES.length+' cases · view: '+curPreset.toUpperCase()+(logFilter?' · filter: '+logFilter.label:'');
+  $('filternote').innerHTML=logFilter?`filtered: <b>${logFilter.label}</b> <button style="color:var(--accent);font-weight:700" onclick="clearFilter()">clear</button>`:'';
+  renderTrends(rows);
+}
+
+/* ============================== BI / TRENDS ============================== */
+const MON_L=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
+function monthAgg(rows){
+  const cases=Array(8).fill(0),wrvu=Array(8).fill(0),comps=Array(8).fill(0);
+  rows.forEach(c=>{const m=+c.dos.slice(5,7)-1;if(m<8){cases[m]++;wrvu[m]+=c.wrvu;if(c.comp)comps[m]++}});
+  return {cases,wrvu,comps};
+}
+function svgBars(vals,labels,fmt,color){
+  const W=300,H=118,pad=4,bw=W/vals.length;
+  const mx=Math.max(...vals,0.001);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="bar chart">`;
+  vals.forEach((v,i)=>{
+    const h=Math.max(2,v/mx*(H-38));
+    const x=i*bw+pad, y=H-20-h;
+    s+=`<rect x="${x}" y="${y}" width="${bw-pad*2}" height="${h}" rx="3.5" fill="${color||'var(--accent)'}" opacity="${v?1:.25}"><title>${labels[i]}: ${fmt(v)}</title></rect>`;
+    if(v)s+=`<text x="${x+(bw-pad*2)/2}" y="${y-4}" text-anchor="middle" font-size="8.5" fill="#5A6478" font-family="ui-monospace,monospace">${fmt(v)}</text>`;
+    s+=`<text x="${x+(bw-pad*2)/2}" y="${H-7}" text-anchor="middle" font-size="8.5" fill="#98A0B3">${labels[i]}</text>`;
+  });
+  return s+'</svg>';
+}
+function hbarList(pairs,fmt){
+  const mx=Math.max(...pairs.map(p=>p[1]),0.001);
+  return pairs.map(p=>`<div class="hbar"><span class="hl" title="${p[0]}">${p[0]}</span><span class="ht"><span class="hf" style="width:${Math.max(2,p[1]/mx*100)}%"></span></span><span class="hv">${fmt(p[1])}</span></div>`).join('');
+}
+function procMix(rows,metric){
+  const by={};rows.forEach(c=>{by[c.proc]=(by[c.proc]||0)+(metric==='count'?1:c.wrvu)});
+  return Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,6);
+}
+function renderTrends(rows){
+  const el=$('trends');if(!el)return;
+  const t0=performance.now();
+  const agg=monthAgg(rows);
+  const totW=rows.reduce((s,c)=>s+c.wrvu,0);
+  const compRate=agg.cases.map((n,i)=>n?+(agg.comps[i]/n*100).toFixed(0):0);
+  el.innerHTML=`
+   <div class="card chartcard"><h5>wRVU by month${logFilter?' · '+logFilter.label:''}</h5><div class="cv">${totW.toFixed(1)} <span style="font-size:10px;color:var(--ink3);font-family:var(--sans)">total</span></div>${svgBars(agg.wrvu.map(v=>+v.toFixed(1)),MON_L,v=>v||'','var(--accent)')}</div>
+   <div class="card chartcard"><h5>Case mix · by wRVU${logFilter?' · filtered':''}</h5><div class="cv">${rows.length} <span style="font-size:10px;color:var(--ink3);font-family:var(--sans)">cases</span></div>${hbarList(procMix(rows,'wrvu'),v=>v.toFixed(1))}</div>
+   <div class="card chartcard"><h5>Complication rate by month</h5><div class="cv">${(rows.length?rows.filter(c=>c.comp).length/rows.length*100:0).toFixed(1)}% <span style="font-size:10px;color:var(--ink3);font-family:var(--sans)">overall</span></div>${svgBars(compRate,MON_L,v=>v?v+'%':'','#C0392B')}</div>`;
+  el.setAttribute('data-ms',(performance.now()-t0).toFixed(1));
+}
+function clearFilter(){logFilter=null;$('answer').classList.remove('on');renderTable()}
+function openCase(id){
+  const c=CASES.find(x=>x.id===id);if(!c)return;
+  $('overlay').classList.add('on');$('detaildrawer').classList.add('open');
+  $('dd-title').textContent=c.proc+' — '+fmtD(c.dos);
+  const F=(k,v,src)=>`<div class="fld"><span class="fk">${k}</span><span class="fv">${v}</span><span class="badge ${src==='CONFIRMED'?'confirmed':src==='AUTO'?'auto':src==='DERIVED'?'derived':'system'}">${src.toLowerCase()}</span>${src==='AUTO'?`<button class="confirmbtn" onclick="confirmCase(${c.id})">Confirm</button>`:''}</div>`;
+  const auto=c.status==='needs_review'?'AUTO':'CONFIRMED';
+  $('dd-body').innerHTML=
+   `<h5 style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px">Core</h5>`+
+   F('Date of service',fmtD(c.dos)+', 2026','SYSTEM')+F('Procedure',c.proc,'DERIVED')+
+   F('CPT',c.cpt+(c.mods[0]?'-'+c.mods[0]:'')+' · wRVU '+c.wrvu.toFixed(2),'DERIVED')+
+   F('ICD-10-CM',c.icd.join(', '),'DERIVED')+F('Laterality',c.lat,'DERIVED')+F('Region',c.region,'DERIVED')+
+   F('Patient',c.init+' · '+c.age+c.sex+' · MRN ••'+c.mrn4,auto)+F('Facility / setting',c.fac+' · '+c.setting,'SYSTEM')+
+   `<div class="fld"><span class="fk">Tags</span><span class="fv">
+     ${c.tags.map(t=>`<span class="tag">${t} <button aria-label="Remove tag ${t}" style="color:var(--red);font-weight:700;padding:0 2px" onclick="removeTag(${c.id},'${t}')">×</button></span>`).join('')||'<span style="color:var(--ink3)">none</span>'}
+     <span style="display:inline-flex;gap:5px;margin-top:6px;width:100%">
+       <input id="tagin-${c.id}" list="taglist" placeholder="add tag — type to autocomplete, Enter creates" style="flex:1;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12px" onkeydown="if(event.key==='Enter'){addTagPrompt(${c.id},this.value)}">
+       <button class="btn small" onclick="addTagPrompt(${c.id},document.getElementById('tagin-${c.id}').value)">Add</button>
+     </span>
+     <datalist id="taglist">${allTags().map(t=>`<option value="${t}">`).join('')}</datalist>
+   </span><span class="badge system">user</span></div>`+
+   `<h5 style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:14px 0 6px">ABOS</h5>`+
+   F('Description (≤100)',c.desc100,'DERIVED')+F('Complications',c.comp?'Yes':'None',auto)+F('Outcome',c.outcome,auto)+F('Last follow-up',c.fu||'due — prompt at 2 & 6 wks','AUTO')+
+   `<h5 style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:14px 0 6px">AJRR / Trauma</h5>`+
+   F('Approach',c.approach,auto)+F('Anesthesia',c.anes,auto)+F('EBL',c.ebl,auto)+
+   F('Implant vendor',c.vendor||'—',auto)+F('Implant type',c.imptype||'—',auto)+
+   F('Catalog / Lot','barcode SCAN — never typed by a surgeon','AUTO')+
+   `<div style="margin-top:16px;display:flex;gap:8px">${c.status!=='confirmed'?`<button class="btn dark small" onclick="confirmCase(${c.id})">Confirm all AUTO values</button>`:'<span class="badge confirmed">all values confirmed</span>'}<button class="btn small" onclick="closeAll()">Close</button></div>
+   <p style="font-size:11px;color:var(--ink2);margin-top:12px;line-height:1.6">Hard rule (schema 03): AUTO values are never silently committed to a registry row. Exports emit only confirmed values.</p>`;
+}
+function confirmCase(id){const c=CASES.find(x=>x.id===id);if(c){c.status='confirmed';persist();refreshAccount();renderTable();openCase(id);toast('Case confirmed — eligible for ABOS / AJRR export')}}
+function persist(){try{localStorage.setItem('ccw_added',JSON.stringify(CASES.filter(c=>c.id>30)))}catch(e){}}
+
+/* ============================== NL QUERY ============================== */
+function preset(q){$('qbox').value=q;runQuery()}
+const MONTHS={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12,jan:1,feb:2,mar:3,apr:4,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function runQuery(){
+  const raw=$('qbox').value.trim();if(!raw)return clearFilter();
+  const t0=performance.now();const q=raw.toLowerCase();
+  let metric='count';
+  if(/\bwrvu|rvus?\b/.test(q)&&!/how many/.test(q))metric='wrvu';
+  if(/revenue|dollars|\$|earnings/.test(q))metric='dollars';
+  if(/complication rate/.test(q))metric='rate';
+  if(/average|avg/.test(q)&&/wrvu|rvu/.test(q))metric='avg';
+  let from=null,to=null,twLabel='all time';
+  if(/this month|in august|for august/.test(q)){from='2026-08-01';to='2026-08-31';twLabel='Aug 2026'}
+  else if(/last month|in july|for july/.test(q)){from='2026-07-01';to='2026-07-31';twLabel='Jul 2026'}
+  else if(/this year|ytd|2026/.test(q)){from='2026-01-01';to='2026-12-31';twLabel='2026 YTD'}
+  const since=q.match(/since (\w+)/);if(since&&MONTHS[since[1]]){from='2026-'+String(MONTHS[since[1]]).padStart(2,'0')+'-01';to='2026-12-31';twLabel='since '+since[1][0].toUpperCase()+since[1].slice(1)}
+  const inm=q.match(/\bin (\w+)\b/);if(inm&&MONTHS[inm[1]]&&!/august|july/.test(inm[1])){const m=String(MONTHS[inm[1]]).padStart(2,'0');from='2026-'+m+'-01';to='2026-'+m+'-31';twLabel=inm[1][0].toUpperCase()+inm[1].slice(1)+' 2026'}
+  let cpts=null,procLabel=null;
+  const lit=q.match(/\b(\d{5})\b/);if(lit&&PROC_LIB[lit[1]]){cpts=[lit[1]];procLabel=lit[1]+' '+PROC_LIB[lit[1]].name}
+  if(!cpts){for(const[k,v]of Object.entries(SYN).sort((a,b)=>b[0].length-a[0].length)){if(q.includes(k)){cpts=v.split('|');procLabel=PROC_LIB[cpts[0]].name+(cpts.length>1?' (+related)':'');break}}}
+  let lat=null;if(/\bleft\b/.test(q))lat='Left';if(/\bright\b/.test(q))lat='Right';
+  let fac=null;if(/regional/.test(q))fac='Duke Regional';else if(/duke university|main or|university hospital/.test(q))fac='Duke University Hospital';
+  let compOnly=/complications?\b/.test(q)&&metric!=='rate';
+  let tagTerm=null;const tg=q.match(/tagged? ([\w:-]+)/);if(tg)tagTerm=tg[1];
+  let vendor=null;for(const v of ['stryker','zimmer','depuy','synthes','smith+nephew','smith']){if(q.includes(v)){vendor=v;break}}
+  const structured=cpts||lat||fac||from||compOnly||tagTerm||vendor||metric!=='count';
+  let fn,label;
+  if(structured){
+    fn=c=>(!cpts||cpts.includes(c.cpt))&&(!lat||c.lat===lat)&&(!fac||c.fac===fac)&&(!from||(c.dos>=from&&c.dos<=to))&&(!compOnly||c.comp)&&(!tagTerm||c.tags.some(t=>t.includes(tagTerm)))&&(!vendor||((c.vendor||'')+' '+(c.imptype||'')).toLowerCase().includes(vendor));
+    label=[procLabel,lat,fac,vendor?'implant: '+vendor:null,compOnly?'complications':null,tagTerm?'#'+tagTerm:null,twLabel!=='all time'?twLabel:null].filter(Boolean).join(' · ')||'all cases';
+  }else{
+    fn=c=>JSON.stringify(c).toLowerCase().includes(q);label='“'+raw+'”';
+  }
+  const rows=CASES.filter(fn);
+  const w=rows.reduce((s,c)=>s+c.wrvu,0);
+  const ms=(performance.now()-t0).toFixed(1);
+  let big,unit;
+  if(metric==='count'){big=rows.length;unit=rows.length===1?'case':'cases'}
+  else if(metric==='wrvu'){big=w.toFixed(1);unit='wRVU'}
+  else if(metric==='dollars'){big=usd(w*CF_QP);unit='est. QP ('+usd(w*CF_NQP)+' non-QP)'}
+  else if(metric==='avg'){big=rows.length?(w/rows.length).toFixed(2):'0';unit='wRVU / case'}
+  else if(metric==='rate'){const n=rows.filter(c=>c.comp).length;big=rows.length?(n/rows.length*100).toFixed(1)+'%':'—';unit=rows.filter(c=>c.comp).length+' of '+rows.length+' cases'}
+  const wantsTrend=/by month|per month|monthly|trend|over time/.test(q);
+  const wantsMix=/mix|breakdown|by procedure|by cpt/.test(q);
+  let chart='';
+  if(wantsTrend){
+    const agg=monthAgg(rows);
+    const series=metric==='count'?agg.cases:agg.wrvu.map(v=>+v.toFixed(1));
+    chart=`<div class="chart">${svgBars(series,MON_L,v=>v||'',metric==='count'?'#6D5BD0':'var(--accent)')}<div style="font-size:10.5px;color:var(--ink3)">${metric==='count'?'cases':'wRVU'} per month · rendered in-frame</div></div>`;
+  }else if(wantsMix){
+    chart=`<div class="chart">${hbarList(procMix(rows,metric==='count'?'count':'wrvu'),v=>metric==='count'?v:v.toFixed(1))}<div style="font-size:10.5px;color:var(--ink3)">top procedures by ${metric==='count'?'volume':'wRVU'}</div></div>`;
+  }
+  const a=$('answer');a.classList.add('on');
+  a.innerHTML=`<div class="big">${big} <small>${unit}</small></div>
+   <div class="subs"><div><b>${rows.length}</b><span>cases</span></div><div><b>${w.toFixed(1)}</b><span>wRVU</span></div><div><b>${usd(w*CF_QP)}</b><span>est. QP</span></div>${rows.length?`<div><b>${(w/rows.length).toFixed(2)}</b><span>wRVU avg</span></div>`:''}</div>
+   ${chart}
+   <div class="meta">${label} · answered in <b>${ms} ms</b> · deterministic parse · 0 model calls · rows below are the receipt · <button style="color:var(--accent);font-weight:700" onclick="openExport('csv')">⭳ export these ${rows.length} rows</button></div>`;
+  logFilter={fn,label};renderTable();
+}
+
+/* ============================== EXPORTS ============================== */
+function openExport(kind){
+  expKind=kind;
+  const rows=rowsFiltered();
+  let csv,note,title;
+  if(kind==='abos'){
+    title='ABOS Scribe export — '+rows.length+' cases';
+    note='Exact ABOS Part II scribe layout (schema 03): initials only, MRN for Medical Records cross-reference, ≤100-char description with no patient history, explicit Complications. Unconfirmed values export blank with a gap manifest.';
+    const head=['Patient Initials','Patient ID','Age','Gender','Hospital/Surgical Center/Office','Date of Surgery','Date of Last Follow-Up','Diagnosis Code (ICD-10)','Treatment Code (CPT)','Description of Operation','Anatomic Region','Surgical Setting','Complications','Outcome/Status'];
+    csv=head.join(',')+'\n'+rows.map(c=>{const ok=c.status==='confirmed';return [c.init,'MRN-'+c.mrn4,c.age,c.sex,`"${c.fac}"`,c.dos,c.fu||'',c.icd[0],c.cpt,`"${c.desc100}"`,c.region,c.setting==='Inpatient'?'Inpatient':c.setting==='ASC'?'ASC':'Outpatient',ok?(c.comp?'Yes':'No'):'',ok?`"${c.outcome}"`:''].join(',')}).join('\n');
+    const gaps=rows.filter(c=>c.status!=='confirmed');
+    if(gaps.length)csv+='\n\n# GAP MANIFEST — '+gaps.length+' unconfirmed case(s) exported with blanks: '+gaps.map(c=>c.dos+' '+c.proc).join('; ');
+  }else{
+    title='CSV export — '+rows.length+' cases · view: '+curPreset.toUpperCase();
+    note='Current view, current filter, current columns — what you see is what exports.';
+    const cols=COLS.filter(c=>visible.includes(c.k));
+    csv=cols.map(c=>c.l).join(',')+'\n'+rows.map(r=>cols.map(c=>{const v={dos:r.dos,proc:r.proc,cpt:r.cpt,icd:r.icd.join(';'),lat:r.lat,region:r.region,wrvu:r.wrvu,fac:r.fac,setting:r.setting,age:r.age,sex:r.sex,init:r.init,mrn:'••'+r.mrn4,role:r.role,tags:r.tags.join(';'),comp:r.comp?'Y':'N',status:r.status,fu:r.fu,desc100:r.desc100,outcome:r.outcome,approach:r.approach,anes:r.anes,vendor:r.vendor,imptype:r.imptype,lot:'',asa:'',ebl:r.ebl,ota:'',tts:''}[c.k];return `"${v??''}"`}).join(',')).join('\n');
+  }
+  $('exp-title').textContent=title;$('exp-note').textContent=note;$('exp-body').value=csv;
+  /* human-readable preview — a surgeon should see a clean sheet, not raw CSV */
+  const lines=csv.split('\n').filter(l=>l&&!l.startsWith('#'));
+  const parse=l=>{const out=[];let cur='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out};
+  const head=parse(lines[0]);const maxC=Math.min(head.length,9);
+  const rowsP=lines.slice(1,9).map(parse);
+  $('exp-preview').innerHTML=`<table style="border-collapse:collapse;font-size:11.5px;min-width:640px;width:100%">
+    <thead><tr>${head.slice(0,maxC).map(h=>`<th style="position:sticky;top:0;background:#FBFBF8;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);white-space:nowrap">${h}</th>`).join('')}${head.length>maxC?'<th style="padding:8px 10px;color:var(--ink3)">…</th>':''}</tr></thead>
+    <tbody>${rowsP.map(r=>`<tr>${r.slice(0,maxC).map(v=>`<td style="padding:7px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis">${v||'<span style=color:var(--ink3)>—</span>'}</td>`).join('')}${head.length>maxC?'<td style="padding:7px 10px;color:var(--ink3)">…</td>':''}</tr>`).join('')}</tbody>
+  </table>
+  <div style="padding:8px 12px;font-size:11px;color:var(--ink3);background:#FBFBF8">${lines.length-1} rows · ${head.length} columns · exactly what lands in the ${kind==='abos'?'ABOS scribe sheet':'spreadsheet'} — Download opens it in Excel</div>`;
+  $('exportmodal').classList.add('on');
+}
+function copyExport(){navigator.clipboard.writeText($('exp-body').value).then(()=>toast('Copied — paste into Excel / Sheets'))}
+let expKind='csv';
+function downloadExport(){
+  const blob=new Blob([$('exp-body').value],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(expKind==='abos'?'abos-scribe-export':'case-log-export')+'-2026-08-24.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  toast('Downloaded — opens in Excel / Numbers / Sheets');
+}
+
+/* ============================== FINALIZE ============================== */
+const gaps={ebl:null,comp:null};
+let noteFinal=false;
+function gapsOpen(){return Object.values(gaps).filter(x=>x===null).length}
+function answerGap(k,v){
+  gaps[k]=v;
+  const el=$('gap-'+k);el.classList.add('done');
+  el.innerHTML=`<div class="q">${k==='ebl'?'Estimated blood loss':'Intraoperative complications'}</div><div class="ans">✓ ${v} — confirmed. Persisted across sessions.</div>`;
+  if(!gapsOpen()){
+    const m=document.createElement('div');m.className='msg';m.innerHTML='<b>All gaps resolved.</b> Finalize is enabled in the top bar — one atomic action: note → FINALIZED, case-log row created, RVU account updated. If the push fails, finalize fails loudly.';
+    $('chatlog').appendChild(m);$('chatlog').scrollTop=99999;
+  }
+  $('topactions').innerHTML=topActions('note');
+}
+function finalizeNote(){
+  if(noteFinal||CASES.find(c=>c.id===31)){toast('Already logged — see the highlighted row');go('log');return}
+  const c=mkCase(31,'2026-08-24','27759','Left',['S82.202A','S82.402A'],'RW',34,'M','Duke University Hospital','Inpatient',['teaching case'],gaps.comp!=='None','needs_review','Suprapatellar','General',gaps.ebl||'100 mL');
+  CASES.push(c);noteFinal=true;persist();refreshAccount();
+  const sd=$('sbdot');if(sd)sd.className='d g';
+  const nv=$('notever');if(nv)nv.textContent='v2 · finalized';
+  toast('FINALIZED · pushed to case log · +15.53 wRVU → header account updated');
+  setTimeout(()=>{go('log');renderTable(31)},700);
+}
+function copyNote(){navigator.clipboard.writeText('OPERATIVE NOTE — Left Tibial Shaft Intramedullary Nailing\nCPT 27759-LT · wRVU 15.53 · ICD-10 S82.202A, S82.402A · PCS 0QSH36Z\n(Full note text travels with the codes — one artifact, one copy.)').then(()=>toast('Note + codes copied — one artifact reaches the EHR'))}
+
+/* ============================== CAPTURE / CHAT ============================== */
+const SAMPLE=`74-year-old male with type 2 diabetes sustained a displaced left femoral neck fracture. Spinal anesthesia. Right lateral decubitus position. Cemented bipolar hemiarthroplasty performed, size 4 stem, 51-3 head. The abductors were repaired with a No. 5 suture through bone tunnels. EBL 150 mL. No complications. Aspirin 81 BID for VTE prophylaxis. Follow up 2 weeks.`;
+function homeReady(){$('homeSend').classList.toggle('ready',$('homeBox').value.trim().length>0)}
+function loadSampleHome(){$('homeBox').value=SAMPLE;homeReady()}
+function loadSampleChat(){$('askBox').value=SAMPLE}
+function homeSubmit(){
+  const txt=$('homeBox').value.trim();
+  if(!txt){toast('Paste a note, or click ＋ for the sample dictation');return}
+  go('note');
+  pushExtraction(txt);
+  $('homeBox').value='';homeReady();
+}
+function askNote(){
+  const txt=$('askBox').value.trim();if(!txt)return;
+  $('askBox').value='';
+  if(txt.length>200){pushExtraction(txt);return}
+  const m=document.createElement('div');m.className='msg';
+  const low=txt.toLowerCase();
+  if(/rvu|worth|pay/.test(low))m.innerHTML='wRVU for <b class="mono">27759</b> is <b class="mono">15.53</b> — grounded from local PPRRVU26A in <b class="mono">1.6 ms</b>. ≈ <b class="mono">$521</b> QP / <b class="mono">$519</b> non-QP at the CY2026 dual CF. Details in the RVU tab.';
+  else if(/drg/.test(low))m.innerHTML='If inpatient: MS-DRG family for tibial shaft fixation without MCC. DRG assignment requires the certified grouper — flagged, not guessed.';
+  else m.innerHTML='Answered from the local reference tables where possible; the model only reasons over grounded values, never generates descriptors. <span style="color:var(--ink3)">(demo response)</span>';
+  $('chatlog').appendChild(m);$('chatlog').scrollTop=99999;
+}
+function pushExtraction(txt){
+  const t0=performance.now();
+  const low=txt.toLowerCase();const out=[];
+  const add=(f,v,conf,note)=>out.push({f,v,conf,note});
+  const age=txt.match(/(\d{2})[- ]?year[- ]?old/);if(age)add('Age',age[1],'.98');
+  if(/\bmale\b/.test(low))add('Sex','M','.98');else if(/female/.test(low))add('Sex','F','.98');
+  if(/left/.test(low))add('Laterality','Left','.96');else if(/right(?! lateral decubitus)/.test(low))add('Laterality','Right','.90');
+  if(/hemiarthroplasty|bipolar/.test(low)){add('Procedure','Hip hemi → CPT 27236','.95');add('wRVU','17.17 · PPRRVU lookup','A');add('PCS','0SRS0J9 — femoral surface (body-part gate)','A')}
+  if(/tibia/.test(low))add('Procedure','Tibial IM nail → CPT 27759','.94');
+  if(/femoral neck|neck fracture/.test(low))add('Dx','S72.032A displaced midcervical, L','.92');
+  if(/cement/.test(low))add('Fixation','Cemented → PCS qualifier 9','.97');
+  if(/spinal/.test(low))add('Anesthesia','Spinal · AJRR 56','.97');else if(/general/.test(low))add('Anesthesia','General','.97');
+  if(/abductors? (were )?repaired/.test(low))add('Approach','Direct lateral (Hardinge) — inferred from closure','.88','abductor repair is diagnostic; never inferred from position. Confirm.');
+  const ebl=txt.match(/ebl\s*(?:of|was|:)?\s*(\d+)\s*ml/i);if(ebl)add('EBL',ebl[1]+' mL','.95');
+  if(/aspirin|asa 81|lovenox|enoxaparin/.test(low))add('VTE ppx','Yes · AJRR 331','.93');
+  if(/no complication/.test(low))add('Complications','None (explicit)','.95');
+  if(/follow ?up/i.test(txt))add('Follow-up','2 wks → seeds ABOS last-FU','.90');
+  add('Implants','Mfg/Cat/Lot → barcode SCAN card','—');
+  const ms=(performance.now()-t0).toFixed(1);
+  const m=document.createElement('div');m.className='msg';
+  m.innerHTML=`<b>Live extraction</b> — ${out.length} fields in <b class="mono">${ms} ms</b>. Every field lands as <span class="badge auto">auto</span> with confidence; the surgeon confirms. Later statements supersede earlier ones in the Diff. One capture populates the note, the codes, the RVU line, and the registry row.<div style="margin-top:8px">${out.map(o=>`<span class="exfield"><b>${o.f}:</b> ${o.v} <span class="conf">${o.conf}</span></span>`).join('')}</div>`;
+  $('chatlog').appendChild(m);$('chatlog').scrollTop=99999;
+  toast('Extraction complete — '+out.length+' fields, '+ms+' ms, zero re-entry');
+}
+
+/* ============================== SEARCH ============================== */
+let sFilter='all', sSel=null;
+const INDEX=[];
+Object.entries(PROC_LIB).forEach(([code,p])=>INDEX.push({code,type:'CPT',desc:p.desc,wrvu:p.wrvu,glob:p.glob,ncci:p.ncci,mue:p.mue,name:p.name}));
+Object.entries(ICD_LIB).forEach(([code,d])=>INDEX.push({code,type:'ICD',desc:d}));
+Object.entries(PCS_LIB).forEach(([code,o])=>INDEX.push({code,type:'PCS',desc:o.d,note:o.note}));
+function setSF(f,btn){sFilter=f;document.querySelectorAll('#sfilters button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');doSearch()}
+function score(item,q){
+  const c=item.code.toLowerCase(),d=item.desc.toLowerCase(),n=(item.name||'').toLowerCase();
+  if(c===q)return 1000+(item.type==='CPT'?100:0);
+  if(c.startsWith(q))return 500+(item.type==='CPT'?100:0);
+  let s=0;const terms=q.split(/\s+/).filter(Boolean);
+  if(!terms.length)return 1;
+  for(const t of terms){if(n.includes(t))s+=120;else if(d.includes(t))s+=60;else if(c.includes(t))s+=40;else return 0}
+  return s+(item.type==='CPT'?30:0);
+}
+function stagesLocal(hit,ms){
+  $('stages').innerHTML=`<div class="stage hit"><b>Local DB</b>${hit} in ${ms} ms</div><div class="stage"><b>GPT web</b>skipped — local hit</div><div class="stage"><b>Claude web</b>skipped</div><div class="stage"><b>Deep dataset</b>skipped</div><div class="stage hit"><b>Review</b>0 flags</div>`;
+  $('aisugg').textContent='· local hit — web stages skipped, nothing hidden behind them';
+}
+function doSearch(){
+  const t0=performance.now();
+  let q=$('sbox').value.trim().toLowerCase();
+  q=q.replace(/pseudarthrosis|pseudoarthrosis|delayed union|failed union/g,'nonunion'); // concept mapping — clinical synonyms resolve locally
+  let boost=null;for(const[k,v]of Object.entries(SYN).sort((a,b)=>b[0].length-a[0].length)){if(q&&q.includes(k)){boost=v.split('|');break}}
+  let items=INDEX.filter(i=>{
+    if(sFilter==='CPT'&&i.type!=='CPT')return false;
+    if(sFilter==='RVU'&&!(i.type==='CPT'&&i.wrvu!=null))return false;
+    if(sFilter==='ICD'&&i.type!=='ICD')return false;
+    if(sFilter==='PCS'&&i.type!=='PCS')return false;
+    return true;
+  });
+  let scored;
+  if(!q){scored=items.map(i=>({i,s:i.type==='CPT'?2:1}))}
+  else{scored=items.map(i=>({i,s:score(i,q)+(boost&&boost.includes(i.code)?800:0)})).filter(x=>x.s>0)}
+  scored.sort((a,b)=>b.s-a.s);
+  const ms=(performance.now()-t0).toFixed(1);
+  $('scount').textContent=scored.length+' result'+(scored.length===1?'':'s');
+  $('stime').textContent=ms+' ms';
+  stagesLocal(scored.length+' rows',ms);
+  if(!scored.length){
+    $('results').innerHTML=`<div class="noresults">No local match for “${$('sbox').value}”.<br><br><button class="btn small dark">✨ Ask AI + web — scenario fallback</button><br><br><span style="font-size:11px">A local zero-result pages a human: CI smoke test asserts non-zero for 27236, 27447, 27759, S72.032A, 0SRS0J9, "total knee", "hemiarthroplasty".</span></div>`;
+    $('detail').innerHTML='<div class="noresults">—</div>';return;
+  }
+  $('results').innerHTML=scored.slice(0,40).map(({i})=>`
+    <div class="rrow ${sSel===i.code?'sel':''}" onclick="selCode('${i.code}')" tabindex="0" onkeydown="if(event.key==='Enter')selCode('${i.code}')">
+      <span class="codechip ${i.type==='CPT'?'cpt':i.type==='ICD'?'icd':'pcs'}"><small>${i.type}</small></span>
+      <div class="rc"><div class="code">${i.code}</div><div class="desc">${i.name||i.desc}</div></div>
+      ${i.wrvu!=null?`<span class="wr">${i.wrvu.toFixed(2)}</span>`:''}
+      <span class="vb">VERIFIED</span>
+    </div>`).join('');
+  if(!sSel||!scored.find(x=>x.i.code===sSel))selCode(scored[0].i.code,true);
+}
+function openCode(code){go('search');$('sbox').value=code;doSearch();selCode(code)}
+function selCode(code,skipRender){
+  sSel=code;
+  const i=INDEX.find(x=>x.code===code);if(!i)return;
+  if(!skipRender)doSearch();
+  let html=`<div class="dtop"><span class="bigcode">${i.code}</span><button class="btn small" onclick="navigator.clipboard.writeText('${i.code}').then(()=>toast('Code copied'))">Copy code</button><span style="flex:1"></span><span class="codechip ${i.type==='CPT'?'cpt':i.type==='ICD'?'icd':'pcs'}"><small>${i.type}</small>${i.type==='CPT'?'CPT · CY2026':i.type==='ICD'?'ICD-10-CM · FY2026':'ICD-10-PCS · FY2026'}</span></div>
+  <div class="ddesc">${i.desc}</div>
+  <div class="verifrow"><span class="verif">✓ Verified in local database</span><span>Read straight from the local reference tables — never model-generated.</span>${i.type==='CPT'?'<span class="verif">AMA CPT license secured — licensed descriptor set loads in production</span>':''}</div>`;
+  if(i.wrvu!=null){
+    html+=`<div class="dgrid">
+      <div class="dcell" onclick="cp('${i.wrvu.toFixed(2)}')"><b>${i.wrvu.toFixed(2)}</b><span>work RVU</span></div>
+      <div class="dcell" onclick="cp('${usd(i.wrvu*CF_QP)}')"><b>${usd(i.wrvu*CF_QP)}</b><span>est. QP · $33.57</span></div>
+      <div class="dcell" onclick="cp('${usd(i.wrvu*CF_NQP)}')"><b>${usd(i.wrvu*CF_NQP)}</b><span>est. non-QP · $33.40</span></div>
+      <div class="dcell"><b>${i.glob}</b><span>global period</span></div>
+      <div class="dcell"><b>${i.mue}</b><span>MUE units</span></div>
+      <div class="dcell"><b>50%</b><span>MPPR 2nd proc</span></div>
+    </div>
+    <div class="dsec"><h5>NCCI — attribute of this code, not a competing result</h5>${i.ncci.map(n=>`<span class="ncci-chip">${n}</span>`).join('')}</div>
+    <div class="dsec"><h5>Provenance</h5><p style="font-size:12px;color:var(--ink2)">wRVU: PPRRVU26A (-QP and -nonQP, CY2026) · CF pinned to date of service · NCCI 2026Q3 · Tier A local tables · <i>demo values illustrative pending PPRRVU26 load</i></p></div>
+    <div class="dsec"><h5>Your log</h5><p style="font-size:12.5px">${(()=>{const n=CASES.filter(c=>c.cpt===i.code);return n.length?`You've logged <b>${n.length}</b> of these in 2026 (${n.reduce((s,c)=>s+c.wrvu,0).toFixed(1)} wRVU) — <a href="#" style="color:var(--accent);font-weight:600" onclick="event.preventDefault();go('log');preset('how many ${i.code} this year')">ask the log</a>`:'None logged in 2026.'})()}</p></div>`;
+  }else if(i.type==='PCS'){
+    html+=`<div class="dsec"><h5>Body-part assertion (CCW-1 gate)</h5><p style="font-size:12.5px;line-height:1.6">${i.note}</p></div>`;
+  }else{
+    html+=`<div class="dsec"><h5>Axes</h5><p style="font-size:12.5px;color:var(--ink2)">Laterality and displacement parsed from the FY2026 table — the displacement axis is what moves S72.002A → S72.032A (CCW-6).</p></div>`;
+  }
+  $('detail').innerHTML=html;
+}
+function cp(v){navigator.clipboard.writeText(v).then(()=>toast(v+' copied'))}
+
+/* ============================== INIT ============================== */
+refreshAccount();renderTable();doSearch();go('home');
+try{if(CASES.find(c=>c.id===31)){noteFinal=true;['ebl','comp'].forEach(k=>{const el=$('gap-'+k);el.classList.add('done');el.innerHTML=`<div class="ans">✓ answered — persisted from a prior session; nothing is lost on exit (F7)</div>`});const sd=$('sbdot');if(sd)sd.className='d g';const nv=$('notever');if(nv)nv.textContent='v2 · finalized'}}catch(e){}
+</script>
+</body>
+</html>
