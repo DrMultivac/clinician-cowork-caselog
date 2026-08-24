@@ -1,0 +1,11 @@
+{
+  "$schema": "design-dna/v1",
+  "meta": { "name": "Clinician Cowork — product design DNA", "extracted_from": "staging.app.cliniciancowork.com, 2026-08-24" },
+  "design_system": {
+    "color": { "background": "#F7F7F2", "surface": "#FFFFFF", "text_primary": "#1A2233", "border": "#E6E7E1", "primary_action": "#111827", "accent": "#0E7490" },
+    "typography": { "family_ui": "Inter/system sans", "family_data": "SF Mono/monospace", "rule": "codes/RVUs/$ in mono; prose in sans" },
+    "shape": { "radius_card": "14px", "radius_control": "9-10px" }
+  },
+  "design_style": { "mood": "calm clinical instrument", "trust_grammar": "AUTO amber / CONFIRMED green / DERIVED teal" },
+  "visual_effects": { "overview": { "effect_intensity": "minimal" } }
+}
